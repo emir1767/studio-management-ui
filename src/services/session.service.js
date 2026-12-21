@@ -14,6 +14,9 @@ export function getSessions({ date, roomId } = {}, options) {
   return request(`/api/sessions/getSessions${suffix}`, options);
 }
 
+// Tarih ve salon seçmeden bütün programı ister.
+export const getAllSessions = (options) => getSessions({}, options);
+
 export function getSessionById(id, options) {
   return request(`/api/sessions/getSessionById/${id}`, options);
 }

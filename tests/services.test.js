@@ -6,9 +6,9 @@ import { API_URL, ApiError } from '../src/api.js';
 import { getDashboardSummary } from '../src/services/dashboard.service.js';
 import { getLessonTypes, getRooms } from '../src/services/catalog.service.js';
 import { createSession, getSessionById, getSessions, getTodaySessions, updateSession } from '../src/services/session.service.js';
-import { getTrainerFee, getTrainers, updateTrainerFee } from '../src/services/trainer.service.js';
+import { getTrainerFee, getTrainers, getTrainersWithFees, updateTrainerFee } from '../src/services/trainer.service.js';
 import {
-  createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
+  createMember, getDuesForPeriod, getDuesReport, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
   updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee,
 } from '../src/services/member.service.js';
 
@@ -82,4 +82,35 @@ test('page and hook files do not own API endpoints or make requests directly', (
       assert.doesNotMatch(source, /\/api\/|\brequest\s*\(|\bfetch\s*\(/, name);
     }
   }
+});
+
+test('dues overview pairs every member with the selected period', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url.endsWith('/getMembers') ? [{ id: 1, name: 'Ada' }, { id: 2, name: 'Can' }] : { path: url.replace(API_URL, '') }),
+  );
+  assert.deepEqual(await getDuesForPeriod('2026-12'), [
+    { member: { id: 1, name: 'Ada' }, due: { path: '/api/members/getMemberDue/1/2026-12' } },
+    { member: { id: 2, name: 'Can' }, due: { path: '/api/members/getMemberDue/2/2026-12' } },
+  ]);
+});
+
+test('trainer list carries each trainer’s hourly fee', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url.endsWith('/getTrainers') ? [{ id: 1, name: 'Ece' }, { id: 2, name: 'Can' }] : { hourlyFee: Number(url.at(-1)) * 100 }),
+  );
+  assert.deepEqual(await getTrainersWithFees(), [
+    { id: 1, name: 'Ece', hourlyFee: 100 },
+    { id: 2, name: 'Can', hourlyFee: 200 },
+  ]);
+});
+
+test('dues report asks for members once and for every month separately', async ({ mock }) => {
+  const paths = [];
+  mock.method(globalThis, 'fetch', async (url) => {
+    paths.push(url.replace(API_URL, ''));
+    return Response.json(url.endsWith('/getMembers') ? [{ id: 1, name: 'Ada' }] : { amount: 750 });
+  });
+  const rows = await getDuesReport(['2026-11', '2026-12']);
+  assert.deepEqual(paths, ['/api/members/getMembers', '/api/members/getMemberDue/1/2026-11', '/api/members/getMemberDue/1/2026-12']);
+  assert.deepEqual(rows.map(({ period }) => period), ['2026-11', '2026-12']);
 });

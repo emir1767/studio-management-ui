@@ -1,4 +1,4 @@
-// Seçilen üyenin ders kayıtlarını, aylık ücretini ve dönem aidatını yönetir.
+// Üye seçilmemişse toplu listeyi, seçilmişse o üyenin ders veya aidat kaydını gösterir.
 import { useCallback, useState } from 'react';
 import { money, studioDate } from '../api.js';
 import { getLessonTypes } from '../services/catalog.service.js';
@@ -15,6 +15,11 @@ import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
+import MonthNav from '../components/MonthNav.jsx';
+import { lessonTone } from '../lessonTone.js';
+import { dueStatus, statusLabel } from '../dues.js';
+import DuesOverview from './DuesOverview.jsx';
+import LessonsOverview from './LessonsOverview.jsx';
 
 function Lessons({ memberId }) {
   const options = useResource(getLessonTypes);
@@ -36,12 +41,6 @@ function Lessons({ memberId }) {
         {(items) => (
           <Resource resource={lessons}>
             {(data) => (
-              <>
-                <p className="selection-summary">
-                  {data.lessons.length
-                    ? data.lessons.map((lesson) => lesson.name).join(' · ')
-                    : 'Bu üyenin henüz ders kaydı yok.'}
-                </p>
                 <EditForm
                   initial={{ lessonTypeIds: data.lessons.map((lesson) => lesson.id) }}
                   fields={[
@@ -49,7 +48,7 @@ function Lessons({ memberId }) {
                       name: 'lessonTypeIds',
                       label: 'Ders seçimi',
                       type: 'checks',
-                      options: items,
+                      options: items.map((item) => ({ ...item, tone: lessonTone(item.name) })),
                       help: 'Tüm seçimleri kaldırıp kaydetmek, üyenin tüm ders kayıtlarını kaldırır.',
                     },
                   ]}
@@ -59,7 +58,6 @@ function Lessons({ memberId }) {
                     lessons.reload();
                   }}
                 />
-              </>
             )}
           </Resource>
         )}
@@ -81,9 +79,9 @@ function PeriodDue({ memberId, period }) {
         <>
           <div className="due-state">
             <span
-              className={`badge ${data.isRecorded ? (data.isPaid ? 'paid' : 'unpaid') : 'unrecorded'}`}
+              className={`badge ${dueStatus(data)}`}
             >
-              {!data.isRecorded ? 'Henüz kaydedilmedi' : data.isPaid ? 'Ödendi' : 'Ödenmedi'}
+              {statusLabel(dueStatus(data))}
             </span>
             <strong>{money(data.amount)}</strong>
           </div>
@@ -115,17 +113,22 @@ function PeriodDue({ memberId, period }) {
     </Resource>
   );
 }
-function Dues({ memberId }) {
+function Dues({ memberId, period, onPeriodChange }) {
   const loadMonthlyFee = useCallback(
     (options) => getMemberMonthlyFee(memberId, options),
     [memberId],
   );
   const monthly = useResource(loadMonthlyFee);
-  const [period, setPeriod] = useState(studioDate().slice(0, 7));
   const [notice, setNotice] = useState('');
   const [dueRevision, setDueRevision] = useState(0);
   return (
     <div className="dues-grid">
+      <section className="panel due-panel" aria-label="Dönem ödemesi">
+        <MonthNav period={period} onChange={onPeriodChange} />
+        <div className="due-panel-body">
+          <PeriodDue key={`${period}:${dueRevision}`} memberId={memberId} period={period} />
+        </div>
+      </section>
       <section className="panel form-panel">
         <h2>Aylık aidat tanımı</h2>
         <p className="muted">
@@ -157,93 +160,109 @@ function Dues({ memberId }) {
           )}
         </Resource>
       </section>
-      <section className="panel form-panel">
-        <h2>Dönem ödemesi</h2>
-        <label className="field period-field">
-          <span>Aidat dönemi</span>
-          <input
-            type="month"
-            min="0001-01"
-            max="9999-12"
-            required
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-          />
-        </label>
-        {/^\d{4}-(0[1-9]|1[0-2])$/.test(period) && Number(period.slice(0, 4)) > 0 ? (
-          <PeriodDue key={`${period}:${dueRevision}`} memberId={memberId} period={period} />
-        ) : (
-          <div className="feedback empty">Ödeme bilgisi için geçerli bir dönem seçin.</div>
-        )}
-      </section>
     </div>
   );
 }
-export default function MemberRecordsPage({ kind, memberId }) {
+
+function MemberRecord({ kind, memberId, period, onPeriodChange }) {
   const members = useResource(getMembers);
-  const [revision, setRevision] = useState(0);
   const isDues = kind === 'dues';
+  return (
+    <Resource resource={members} empty="İşlem yapmak için önce Üyeler ekranından üye ekleyin.">
+      {(items) => {
+        const selected = items.find((member) => member.id === Number(memberId));
+        return (
+          <>
+            <a className="back-link" href={`#${kind}`}>
+              <Icon name="previous" size={17} />
+              {isDues ? 'Tüm aidatlar' : 'Tüm ders kayıtları'}
+            </a>
+            <PageHeading
+              page={isDues ? 'dues' : 'registrations'}
+              title={selected?.name || 'Üye bulunamadı'}
+              description={
+                selected
+                  ? isDues
+                    ? 'Aylık ödeme ve aidat tutarı'
+                    : 'Kayıtlı olduğu ders türleri'
+                  : 'Listeden başka bir üye seçin.'
+              }
+            >
+              {selected && (
+                <a
+                  className="button secondary"
+                  href={`#${isDues ? 'registrations' : 'dues'}/${selected.id}`}
+                >
+                  {isDues ? 'Ders kayıtları' : 'Aidatlar'}
+                </a>
+              )}
+              <select
+                className="member-switch"
+                aria-label="Başka üyeye geç"
+                value={selected?.id || ''}
+                onChange={(e) => {
+                  window.location.hash = `${kind}/${e.target.value}`;
+                }}
+              >
+                <option value="" disabled>
+                  Üye seçin
+                </option>
+                {items.map((member) => (
+                  <option key={member.id} value={member.id}>
+                    {member.name} (No {member.id})
+                  </option>
+                ))}
+              </select>
+            </PageHeading>
+            {selected &&
+              (isDues ? (
+                <Dues
+                  key={selected.id}
+                  memberId={selected.id}
+                  period={period}
+                  onPeriodChange={onPeriodChange}
+                />
+              ) : (
+                <Lessons key={selected.id} memberId={selected.id} />
+              ))}
+          </>
+        );
+      }}
+    </Resource>
+  );
+}
+
+// memberId adresten gelir: #dues bütün üyeleri, #dues/1 bir numaralı üyeyi açar.
+export default function MemberRecordsPage({ kind, memberId }) {
+  const [revision, setRevision] = useState(0);
+  // Seçilen ay burada durur; üye ayrıntısından listeye dönünce kaybolmaz.
+  const [period, setPeriod] = useState(studioDate().slice(0, 7));
+  const isDues = kind === 'dues';
+  if (memberId)
+    return (
+      <MemberRecord kind={kind} memberId={memberId} period={period} onPeriodChange={setPeriod} />
+    );
   return (
     <>
       <PageHeading
+        page={isDues ? 'dues' : 'registrations'}
         title={isDues ? 'Aidatlar' : 'Ders Kayıtları'}
         description={
           isDues
-            ? 'Üye aidatlarını ve aylık ödeme durumlarını takip edin.'
-            : 'Üyelerin katıldığı ders türlerini yönetin.'
+            ? 'Kimin ödediğini ve kimin ödemediğini ay ay takip edin.'
+            : 'Hangi üyenin hangi derslere kayıtlı olduğunu görün.'
         }
       >
-        <button
-          className="button secondary"
-          onClick={() => {
-            members.reload();
-            setRevision((v) => v + 1);
-          }}
-        >
+        <button className="button secondary" onClick={() => setRevision((v) => v + 1)}>
           <Icon name="refresh" size={17} />
           Yenile
         </button>
       </PageHeading>
-      <Resource resource={members} empty="İşlem yapmak için önce Üyeler ekranından üye ekleyin.">
-        {(items) => {
-          const selected = memberId
-            ? items.find((member) => member.id === Number(memberId))
-            : items[0];
-          return (
-            <>
-              <section className="panel filter-panel">
-                <label className="field member-picker">
-                  <span>İşlem yapılacak üye</span>
-                  <select
-                    value={selected?.id || ''}
-                    onChange={(e) => {
-                      window.location.hash = `${kind}/${e.target.value}`;
-                    }}
-                  >
-                    <option value="" disabled>
-                      Üye seçin
-                    </option>
-                    {items.map((member) => (
-                      <option key={member.id} value={member.id}>
-                        {member.name} · #{member.id}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </section>
-              {selected ? (
-                <div key={`${selected.id}:${revision}`}>
-                  {isDues ? <Dues memberId={selected.id} /> : <Lessons memberId={selected.id} />}
-                </div>
-              ) : (
-                <div className="feedback empty">
-                  İstenen üye bulunamadı. Listeden bir üye seçin.
-                </div>
-              )}
-            </>
-          );
-        }}
-      </Resource>
+      {isDues ? (
+        <DuesOverview key={revision} period={period} onPeriodChange={setPeriod} />
+      ) : (
+        <LessonsOverview key={revision} />
+      )}
     </>
   );
 }

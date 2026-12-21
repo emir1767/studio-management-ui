@@ -54,3 +54,31 @@ export function updateMemberDue(memberId, period, { amount, isPaid }) {
     body: { amount: Number(amount), isPaid },
   });
 }
+
+// API'de toplu liste adresi yok. Üyeleri alıp her birinin kaydını aynı anda isteriz.
+async function forEachMember(load, options) {
+  const members = await getMembers(options);
+  return Promise.all(members.map(async (member) => ({ member, ...(await load(member.id)) })));
+}
+
+export function getDuesForPeriod(period, options) {
+  return forEachMember(async (id) => ({ due: await getMemberDue(id, period, options) }), options);
+}
+
+// Rapor satırları: seçilen her ay için her üyenin aidatı. Üye listesi yalnızca bir kez istenir.
+export async function getDuesReport(periods, options) {
+  const members = await getMembers(options);
+  return Promise.all(
+    periods.flatMap((period) =>
+      members.map(async (member) => ({
+        member,
+        period,
+        due: await getMemberDue(member.id, period, options),
+      })),
+    ),
+  );
+}
+
+export function getLessonsForMembers(options) {
+  return forEachMember(async (id) => ({ lessons: (await getMemberLessons(id, options)).lessons }), options);
+}

@@ -33,8 +33,15 @@ Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalışt
 
 Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
 
-## Genel Bakış’ta hızlı işlemler
+## Bu sürümdeki geliştirmeler
 
-- **Yeni oturum** ve **Yeni üye** bağlantıları ilgili formu açar.
-- **Bugünkü oturumlar** bölümünde salon seçimi, yüklenen listeyi ek bir API isteği olmadan filtreler.
-- Üye listesindeki arama, ad veya tam üye numarasıyla çalışır.
+- **Görünüm:** Her ekranın kendi rengi ve `Pose.jsx` içinde çizilmiş bir pilates figürü vardır; menü simgesi, başlık ve özet kartı aynı rengi kullanır.
+- **Genel Bakış:** Sıradaki ders ve kalan süre en üstte durur; altında özet kartları, günün akışı, haftanın dersleri ve aidat halkası yer alır. Salon filtresi yeni istek göndermez.
+- **Ders Programı:** Haftalık takvim (`WeekCalendar.jsx`) ve liste görünümü. Boş bir saate tıklamak formu o gün ve saatle açar.
+- **Üyeler:** Sonuç sayısı, aramayı temizleme ve satır içinde düzenleme. Arama, ad veya tam üye numarasıyla çalışır.
+- **Aidatlar ve Ders Kayıtları:** Bütün üyeler tek listede görünür. `#dues/1` gibi adresler tek üyeyi açar.
+- **Raporlar:** Son 1, 3 veya 6 ayda tahsil edilen ve bekleyen aidat ile tutarı oluşturan satırlar. API ödeme gününü tutmadığı için toplamlar aidat ayına göredir.
+- **Salonlar, Eğitmenler, Ders Türleri:** Bu haftaki ders sayısı ve sıradaki ders.
+- **Dar ekran:** 760 pikselin altında tablolar yana kaymak yerine satır satır okunur.
+
+Aidat, rapor, ders kaydı ve eğitmen listeleri her kişi için ayrı istek gönderir, çünkü API’de toplu adres yoktur.

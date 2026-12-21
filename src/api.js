@@ -42,5 +42,10 @@ export function studioDate() {
   return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
+// Saat, API'deki gibi 17.05 biçimindedir; böylece ders saatleriyle karşılaştırılabilir.
+export function studioTime() {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace(':', '.');
+}
+
 export const money = (value) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);
 export const dateLabel = (date) => new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'Europe/Istanbul' }).format(new Date(`${date}T12:00:00+03:00`));
