@@ -45,7 +45,7 @@ function filterMembers(members, query) {
 // Kayıttan sonra liste yenilenince kaydedilen satırı görünür alana getirir.
 const showRow = (row) => row?.scrollIntoView({ block: 'center' });
 
-function MemberRow({ member, saved, onEdit, onDelete, onActivate }) {
+function MemberRow({ member, saved, onEdit, onDelete, onDeactivate, onActivate }) {
   return (
     <tr ref={saved ? showRow : undefined} className={`${saved ? 'is-saved' : ''} ${member.isActive === false ? 'is-passive' : ''}`}>
       <td className="member-name">
@@ -83,9 +83,14 @@ function MemberRow({ member, saved, onEdit, onDelete, onActivate }) {
             Aktif et
           </button>
         ) : (
-          <button type="button" className="text-button delete" onClick={onDelete} aria-label={`${member.name} üyesini sil`}>
-            Sil
-          </button>
+          <>
+            <button type="button" className="text-button" onClick={onDeactivate} aria-label={`${member.name} üyesini pasife al`}>
+              Pasife al
+            </button>
+            <button type="button" className="text-button delete" onClick={onDelete} aria-label={`${member.name} üyesini sil`}>
+              Sil
+            </button>
+          </>
         )}
       </td>
     </tr>
@@ -219,6 +224,10 @@ export default function MembersPage({ startCreating = false }) {
                         saved={saved?.id === member.id}
                         onEdit={() => openForm(member)}
                         onDelete={() => setRemoving(member)}
+                        onDeactivate={async () => {
+                          await updateMemberStatus(member.id, false);
+                          finish(`${member.name} pasife alındı; kaydı ve ödeme geçmişi korundu.`);
+                        }}
                         onActivate={async () => {
                           await updateMemberStatus(member.id, true);
                           finish(`${member.name} yeniden aktif.`);
@@ -242,7 +251,7 @@ export default function MembersPage({ startCreating = false }) {
           title={`${removing.name} silinsin mi?`}
           confirmLabel="Üyeyi sil"
           onClose={() => setRemoving(null)}
-          // Ödenmiş aidatı olan üyeyi API 409 ile reddeder; geçmişi korumak için pasife alma önerilir.
+          // Pasife al her zaman seçilebilir; ödenmiş aidatı olan üyeyi API 409 ile reddeder ve bu yol öne çıkar.
           alternative={{
             label: 'Pasife al',
             run: async () => {
@@ -257,7 +266,12 @@ export default function MembersPage({ startCreating = false }) {
           }}
         >
           <p>
-            Üye no <strong>{removing.id}</strong>. Ders kayıtları ve ödenmemiş aidatları da silinir. Bu işlem geri alınamaz.
+            Üye no <strong>{removing.id}</strong>. Silinirse üyenin ders kayıtları ve henüz ödenmemiş aidatları da
+            silinir. Bu işlem geri alınamaz.
+          </p>
+          <p>
+            <strong>Ödenmiş aidatı olan üye silinmez</strong>; tahsilat geçmişi korunur. Üyeyi silmek yerine
+            <strong> Pasife al</strong> ile kaydını saklayabilirsiniz.
           </p>
         </ConfirmDialog>
       )}

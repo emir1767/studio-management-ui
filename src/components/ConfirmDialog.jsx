@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErrorMessage } from './Feedback.jsx';
 
-// alternative: API silmeyi 409 ile engellerse önerilen ikinci yol ({ label, run }).
+// alternative: silme yerine seçilebilen ikinci yol ({ label, run }); API 409 ile engellerse öne çıkar.
 export default function ConfirmDialog({ title, children, confirmLabel, onConfirm, onClose, alternative }) {
   const dialog = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -46,8 +46,13 @@ export default function ConfirmDialog({ title, children, confirmLabel, onConfirm
             {busy ? 'Siliniyor…' : confirmLabel}
           </button>
         )}
-        {blocked && alternative && (
-          <button type="button" className="button primary" disabled={busy} onClick={() => run(alternative.run)}>
+        {alternative && (
+          <button
+            type="button"
+            className={`button ${blocked ? 'primary' : 'secondary'}`}
+            disabled={busy}
+            onClick={() => run(alternative.run)}
+          >
             {alternative.label}
           </button>
         )}

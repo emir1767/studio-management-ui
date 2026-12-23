@@ -48,7 +48,7 @@ ve veritabanı parolası bu depoda **yoktur**. Geliştirmeler `developer` dalın
 | Eklendi | Haftalık ders takvimi ve şu anki saat çizgisi; boş saate tıklayınca form o gün/saatle açılır | `WeekCalendar.jsx`, `SessionsPage.jsx` |
 | Eklendi | **Silme** (onay penceresiyle): üye, salon, eğitmen, ders türü, oturum, tek ders kaydı, hatalı aidat | `ConfirmDialog.jsx` ve ilgili sayfalar |
 | Eklendi | Salon, eğitmen ve ders türü **ekleme ve düzenleme** | `CatalogPage.jsx`, `catalog.service.js`, `trainer.service.js` |
-| Eklendi | Silme engellenirse (409) nedeni pencerede gösterilir; ödenmiş aidatı olan üye için **Pasife al** seçeneği | `ConfirmDialog.jsx`, `MembersPage.jsx` |
+| Eklendi | Her üye satırında ve silme penceresinde **Pasife al**; ödenmiş aidatı olan üyenin silinmesi engellenirse (409) nedeni pencerede gösterilir | `ConfirmDialog.jsx`, `MembersPage.jsx` |
 | Eklendi | **Raporlar**: toplamlar API'de hesaplanır; aylık tablo ve haftalık tahsilat | `ReportsPage.jsx`, `report.service.js` |
 | Eklendi | Aidatlar ve Ders Kayıtları için tüm üyelerin listesi; `#dues/1` gibi adreslerle üye numarası sayfalar arasında taşınır | `DuesOverview.jsx`, `LessonsOverview.jsx`, `MemberRecordsPage.jsx` |
 | Eklendi | Yükleniyor (iskelet çubuklar), boş liste ve hata durumları her ekranda | `Feedback.jsx` |
