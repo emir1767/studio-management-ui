@@ -1,9 +1,10 @@
-// Ders programını haftalık takvim veya liste olarak gösterir; yeni veya mevcut oturumun formunu açar.
+// Ders programını haftalık takvim veya liste olarak gösterir; oturum ekler, düzenler ve siler.
 import { useCallback, useState } from 'react';
 import { dateLabel, studioDate } from '../api.js';
 import { getLessonTypes, getRooms } from '../services/catalog.service.js';
 import {
   createSession,
+  deleteSession,
   getSessionById,
   getSessions,
   updateSession,
@@ -15,11 +16,13 @@ import EditForm from '../components/EditForm.jsx';
 import ScheduleTable from '../components/ScheduleTable.jsx';
 import WeekCalendar from '../components/WeekCalendar.jsx';
 import Icon from '../components/Icon.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import { addDays, weekDays, weekLabel } from '../week.js';
 
-function SessionForm({ session, rooms, onSaved, onCancel }) {
+function SessionForm({ session, rooms, onSaved, onCancel, onDeleted }) {
   const lessons = useResource(getLessonTypes);
   const trainers = useResource(getTrainers);
+  const [removing, setRemoving] = useState(false);
   const initial = {
     date: session.date || studioDate(),
     time: session.time?.replace('.', ':') || '19:00',
@@ -29,7 +32,15 @@ function SessionForm({ session, rooms, onSaved, onCancel }) {
   };
   return (
     <section className="panel form-panel">
-      <h2>{session.id ? 'Oturumu düzenle' : 'Yeni oturum'}</h2>
+      <div className="form-title">
+        <h2>{session.id ? 'Oturumu düzenle' : 'Yeni oturum'}</h2>
+        {session.id && (
+          <button type="button" className="button danger-outline" onClick={() => setRemoving(true)}>
+            <Icon name="trash" size={16} />
+            Oturumu sil
+          </button>
+        )}
+      </div>
       <Resource resource={lessons} empty="Oturum eklemek için kayıtlı bir ders türü gerekiyor.">
         {(lessonOptions) => (
           <Resource resource={trainers} empty="Oturum eklemek için kayıtlı bir eğitmen gerekiyor.">
@@ -81,6 +92,21 @@ function SessionForm({ session, rooms, onSaved, onCancel }) {
           </Resource>
         )}
       </Resource>
+      {removing && (
+        <ConfirmDialog
+          title="Oturum silinsin mi?"
+          confirmLabel="Oturumu sil"
+          onClose={() => setRemoving(false)}
+          onConfirm={async () => {
+            await deleteSession(session.id);
+            onDeleted(session);
+          }}
+        >
+          <p>
+            <strong>{session.lesson}</strong>, {dateLabel(session.date)} {session.time}, {session.room}. Bu işlem geri alınamaz.
+          </p>
+        </ConfirmDialog>
+      )}
     </section>
   );
 }
@@ -122,6 +148,11 @@ export default function SessionsPage({ startCreating = false }) {
     setNotice(`Oturum kaydedildi: ${saved.lesson}, ${dateLabel(saved.date)} ${saved.time}.`);
     sessions.reload();
   }
+  function onDeleted(removed) {
+    setEditing(null);
+    setNotice(`Oturum silindi: ${removed.lesson}, ${dateLabel(removed.date)} ${removed.time}.`);
+    sessions.reload();
+  }
 
   return (
     <>
@@ -157,6 +188,7 @@ export default function SessionsPage({ startCreating = false }) {
                   id={editing.id}
                   rooms={roomOptions}
                   onSaved={onSaved}
+                  onDeleted={onDeleted}
                   onCancel={() => setEditing(null)}
                 />
               ) : (

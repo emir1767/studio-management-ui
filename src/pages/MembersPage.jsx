@@ -1,11 +1,19 @@
-// Üye listesini, aramayı ve üye ekleme veya düzenleme ekranını yönetir.
+// Üye listesini, aramayı, üye ekleme, düzenleme, silme ve pasife alma işlemlerini yönetir.
 import { useCallback, useState } from 'react';
-import { createMember, getMemberById, getMembers, updateMember } from '../services/member.service.js';
+import {
+  createMember,
+  deleteMember,
+  getMemberById,
+  getMembers,
+  updateMember,
+  updateMemberStatus,
+} from '../services/member.service.js';
 import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { nameField } from '../components/EditForm.jsx';
 import Avatar from '../components/Avatar.jsx';
 import Icon from '../components/Icon.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 
 function MemberEditor({ id, onSaved, onCancel }) {
   const loadMember = useCallback((options) => getMemberById(id, options), [id]);
@@ -37,12 +45,13 @@ function filterMembers(members, query) {
 // Kayıttan sonra liste yenilenince kaydedilen satırı görünür alana getirir.
 const showRow = (row) => row?.scrollIntoView({ block: 'center' });
 
-function MemberRow({ member, saved, onEdit }) {
+function MemberRow({ member, saved, onEdit, onDelete, onActivate }) {
   return (
-    <tr ref={saved ? showRow : undefined} className={saved ? 'is-saved' : ''}>
+    <tr ref={saved ? showRow : undefined} className={`${saved ? 'is-saved' : ''} ${member.isActive === false ? 'is-passive' : ''}`}>
       <td className="member-name">
         <Avatar name={member.name} />
         {member.name}
+        {member.isActive === false && <span className="badge unrecorded">Pasif</span>}
         {saved && <span className="badge paid">Kaydedildi</span>}
       </td>
       <td className="member-number">{member.id}</td>
@@ -69,6 +78,15 @@ function MemberRow({ member, saved, onEdit }) {
         >
           Aidatlar
         </a>
+        {member.isActive === false ? (
+          <button type="button" className="text-button" onClick={onActivate} aria-label={`${member.name} üyeliğini yeniden aktif et`}>
+            Aktif et
+          </button>
+        ) : (
+          <button type="button" className="text-button delete" onClick={onDelete} aria-label={`${member.name} üyesini sil`}>
+            Sil
+          </button>
+        )}
       </td>
     </tr>
   );
@@ -80,11 +98,21 @@ export default function MembersPage({ startCreating = false }) {
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState(startCreating ? {} : null);
   const [saved, setSaved] = useState(null);
+  const [removing, setRemoving] = useState(null);
+  const [notice, setNotice] = useState(null);
   const visible = members.data && filterMembers(members.data, query);
 
   function openForm(member) {
     setEditing(member);
     setSaved(null);
+    setNotice(null);
+  }
+  // Silme veya pasife alma bitince pencere kapanır ve liste API'den yeniden alınır.
+  function finish(message) {
+    setRemoving(null);
+    setSaved(null);
+    setNotice(message);
+    members.reload();
   }
   function onSaved(member) {
     setEditing(null);
@@ -120,6 +148,11 @@ export default function MembersPage({ startCreating = false }) {
       {saved && (
         <p className="success" role="status">
           {saved.name} kaydedildi.
+        </p>
+      )}
+      {notice && (
+        <p className="success" role="status">
+          {notice}
         </p>
       )}
       {editing && !editing.id && (
@@ -185,6 +218,11 @@ export default function MembersPage({ startCreating = false }) {
                         member={member}
                         saved={saved?.id === member.id}
                         onEdit={() => openForm(member)}
+                        onDelete={() => setRemoving(member)}
+                        onActivate={async () => {
+                          await updateMemberStatus(member.id, true);
+                          finish(`${member.name} yeniden aktif.`);
+                        }}
                       />
                     ),
                   )}
@@ -199,6 +237,30 @@ export default function MembersPage({ startCreating = false }) {
           }
         </Resource>
       </section>
+      {removing && (
+        <ConfirmDialog
+          title={`${removing.name} silinsin mi?`}
+          confirmLabel="Üyeyi sil"
+          onClose={() => setRemoving(null)}
+          // Ödenmiş aidatı olan üyeyi API 409 ile reddeder; geçmişi korumak için pasife alma önerilir.
+          alternative={{
+            label: 'Pasife al',
+            run: async () => {
+              await updateMemberStatus(removing.id, false);
+              finish(`${removing.name} pasife alındı; ödeme geçmişi korundu.`);
+            },
+          }}
+          onConfirm={async () => {
+            // Yalnızca seçilen numaradaki üye silinir; aynı adlı başka üye etkilenmez.
+            await deleteMember(removing.id);
+            finish(`${removing.name} (No ${removing.id}) silindi.`);
+          }}
+        >
+          <p>
+            Üye no <strong>{removing.id}</strong>. Ders kayıtları ve ödenmemiş aidatları da silinir. Bu işlem geri alınamaz.
+          </p>
+        </ConfirmDialog>
+      )}
     </>
   );
 }

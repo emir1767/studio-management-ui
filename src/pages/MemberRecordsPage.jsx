@@ -1,8 +1,10 @@
 // Üye seçilmemişse toplu listeyi, seçilmişse o üyenin ders veya aidat kaydını gösterir.
 import { useCallback, useState } from 'react';
-import { money, studioDate } from '../api.js';
+import { dateLabel, money, studioDate } from '../api.js';
 import { getLessonTypes } from '../services/catalog.service.js';
 import {
+  deleteMemberDue,
+  deleteMemberLesson,
   getMemberDue,
   getMemberLessons,
   getMemberMonthlyFee,
@@ -15,6 +17,7 @@ import useResource from '../hooks/useResource.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
 import Icon from '../components/Icon.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import MonthNav from '../components/MonthNav.jsx';
 import { lessonTone } from '../lessonTone.js';
 import { dueStatus, statusLabel } from '../dues.js';
@@ -26,6 +29,7 @@ function Lessons({ memberId }) {
   const loadLessons = useCallback((options) => getMemberLessons(memberId, options), [memberId]);
   const lessons = useResource(loadLessons);
   const [notice, setNotice] = useState('');
+  const [removing, setRemoving] = useState(null);
   return (
     <section className="panel form-panel">
       <h2>Kayıtlı ders türleri</h2>
@@ -41,7 +45,21 @@ function Lessons({ memberId }) {
         {(items) => (
           <Resource resource={lessons}>
             {(data) => (
+              <>
+                {/* Yanlış açılmış tek bir kaydı kaldırır; üyenin diğer dersleri ve ders türü kalır. */}
+                <ul className="enrolled-list" aria-label="Kayıtlı dersler">
+                  {data.lessons.length === 0 && <li className="muted">Kayıtlı ders yok.</li>}
+                  {data.lessons.map((lesson) => (
+                    <li key={lesson.id} className={`lesson-tag ${lessonTone(lesson.name)}`}>
+                      {lesson.name}
+                      <button type="button" className="tag-remove" onClick={() => setRemoving(lesson)} aria-label={`${lesson.name} kaydını kaldır`}>
+                        <Icon name="close" size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
                 <EditForm
+                  key={data.lessons.map((lesson) => lesson.id).join()}
                   initial={{ lessonTypeIds: data.lessons.map((lesson) => lesson.id) }}
                   fields={[
                     {
@@ -58,10 +76,26 @@ function Lessons({ memberId }) {
                     lessons.reload();
                   }}
                 />
+              </>
             )}
           </Resource>
         )}
       </Resource>
+      {removing && (
+        <ConfirmDialog
+          title={`${removing.name} kaydı kaldırılsın mı?`}
+          confirmLabel="Kaydı kaldır"
+          onClose={() => setRemoving(null)}
+          onConfirm={async () => {
+            await deleteMemberLesson(memberId, removing.id);
+            setRemoving(null);
+            setNotice(`${removing.name} kaydı kaldırıldı. Üye ve ders türü silinmedi.`);
+            lessons.reload();
+          }}
+        >
+          <p>Yalnızca bu üyenin bu derse kaydı kalkar. Üye, ders türü ve programdaki oturumlar korunur.</p>
+        </ConfirmDialog>
+      )}
     </section>
   );
 }
@@ -73,6 +107,7 @@ function PeriodDue({ memberId, period }) {
   );
   const due = useResource(loadDue);
   const [notice, setNotice] = useState('');
+  const [removing, setRemoving] = useState(false);
   return (
     <Resource resource={due}>
       {(data) => (
@@ -87,7 +122,9 @@ function PeriodDue({ memberId, period }) {
           </div>
           <p className="muted">
             {data.isRecorded
-              ? 'Bu dönemin tutarı ve ödeme durumu kayıtlı.'
+              ? data.paidOn
+                ? `Ödeme günü: ${dateLabel(data.paidOn)}.`
+                : 'Bu dönemin tutarı ve ödeme durumu kayıtlı.'
               : 'Gösterilen tutar aylık aidat önerisidir. Henüz dönem veya ödeme kaydı oluşmadı.'}
           </p>
           {notice && (
@@ -108,6 +145,29 @@ function PeriodDue({ memberId, period }) {
               due.reload();
             }}
           />
+          {data.isRecorded && (
+            <button type="button" className="text-button delete due-delete" onClick={() => setRemoving(true)}>
+              <Icon name="trash" size={16} />
+              Hatalı dönem kaydını sil
+            </button>
+          )}
+          {removing && (
+            <ConfirmDialog
+              title="Dönem kaydı silinsin mi?"
+              confirmLabel="Kaydı sil"
+              onClose={() => setRemoving(false)}
+              onConfirm={async () => {
+                await deleteMemberDue(memberId, period);
+                setRemoving(false);
+                setNotice('Dönem kaydı silindi; bu ay yeniden "kaydedilmedi" görünüyor.');
+                due.reload();
+              }}
+            >
+              <p>
+                <strong>{money(data.amount)}</strong> tutarındaki kayıt silinir; ödendiyse tahsilattan da düşer.
+              </p>
+            </ConfirmDialog>
+          )}
         </>
       )}
     </Resource>

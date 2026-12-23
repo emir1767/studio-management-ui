@@ -1,13 +1,28 @@
-// Salon, eğitmen ve ders türlerini bu haftaki ve sıradaki dersleriyle kartlarda gösterir.
+// Salon, eğitmen ve ders türlerini kartlarda gösterir; ekleme, düzenleme ve silme işlemlerini yönetir.
 import { useState } from 'react';
 import { dateLabel, money, studioDate } from '../api.js';
-import { getLessonTypes, getRooms } from '../services/catalog.service.js';
+import {
+  createLessonType,
+  createRoom,
+  deleteLessonType,
+  deleteRoom,
+  getLessonTypes,
+  getRooms,
+  updateLessonType,
+  updateRoom,
+} from '../services/catalog.service.js';
 import { getAllSessions } from '../services/session.service.js';
-import { getTrainersWithFees, updateTrainerFee } from '../services/trainer.service.js';
+import {
+  createTrainer,
+  deleteTrainer,
+  getTrainersWithFees,
+  updateTrainer,
+} from '../services/trainer.service.js';
 import useResource from '../hooks/useResource.js';
 import useStudioTime from '../hooks/useStudioTime.js';
 import { PageHeading, Resource } from '../components/Feedback.jsx';
 import EditForm, { amountField } from '../components/EditForm.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Icon from '../components/Icon.jsx';
 import Avatar from '../components/Avatar.jsx';
 import WeekLoad from '../components/WeekLoad.jsx';
@@ -19,23 +34,58 @@ import { weekDays } from '../week.js';
 const catalogs = {
   rooms: {
     title: 'Salonlar',
+    one: 'Salon',
     load: getRooms,
+    create: createRoom,
+    update: updateRoom,
+    remove: deleteRoom,
     sessionKey: 'roomId',
     description: 'Hangi salonun ne kadar kullanıldığını görün.',
   },
   trainers: {
     title: 'Eğitmenler',
+    one: 'Eğitmen',
     load: getTrainersWithFees,
+    create: createTrainer,
+    update: updateTrainer,
+    remove: deleteTrainer,
     sessionKey: 'trainerId',
     description: 'Eğitmenlerin derslerini ve saatlik ücretlerini yönetin.',
   },
   lessons: {
     title: 'Ders Türleri',
+    one: 'Ders türü',
     load: getLessonTypes,
+    create: createLessonType,
+    update: updateLessonType,
+    remove: deleteLessonType,
     sessionKey: 'lessonTypeId',
     description: 'Hangi dersin ne sıklıkta açıldığını görün.',
   },
 };
+
+// Ad alanı her listede var; eğitmende saatlik ücret de istenir.
+function catalogFields(kind) {
+  const name = { name: 'name', label: `${catalogs[kind].one} adı`, required: true, minLength: 2, maxLength: 100, autoComplete: 'off', autoFocus: true };
+  return kind === 'trainers' ? [name, amountField('hourlyFee', 'Saatlik ücret (₺)')] : [name];
+}
+
+function CatalogForm({ kind, item = {}, onSaved, onCancel }) {
+  const config = catalogs[kind];
+  return (
+    <EditForm
+      initial={kind === 'trainers' ? { name: item.name ?? '', hourlyFee: item.hourlyFee ?? '' } : { name: item.name ?? '' }}
+      fields={catalogFields(kind)}
+      label={item.id ? 'Değişiklikleri kaydet' : `${config.one} ekle`}
+      onCancel={onCancel}
+      onSave={async (values) => {
+        // Numara varsa düzenleme (PUT), yoksa yeni kayıt (POST) isteği gider.
+        const saved = await (item.id ? config.update(item.id, values) : config.create(values));
+        onSaved(saved);
+      }}
+    />
+  );
+}
 
 // Bu haftaki ders sayısını ve şu andan sonraki ilk dersi bulur.
 function summarize(sessions, now) {
@@ -45,7 +95,7 @@ function summarize(sessions, now) {
   return { week, inWeek, count: inWeek.length, next: findNextLesson(sessions, today, now) };
 }
 
-function CatalogCard({ item, kind, sessions, now, saved, editing, onEdit, onCancel, onSaved }) {
+function CatalogCard({ item, kind, sessions, now, saved, editing, onEdit, onCancel, onSaved, onDelete }) {
   const summary =
     sessions.data &&
     summarize(
@@ -85,34 +135,24 @@ function CatalogCard({ item, kind, sessions, now, saved, editing, onEdit, onCanc
               : pending}
           </dd>
         </div>
-        {kind === 'trainers' && !editing && (
+        {kind === 'trainers' && (
           <div>
             <dt>Saatlik ücret</dt>
-            <dd>
-              {money(item.hourlyFee)}
-              <button
-                type="button"
-                className="text-button"
-                onClick={onEdit}
-                aria-label={`${item.name} saatlik ücretini düzenle`}
-              >
-                Düzenle
-              </button>
-            </dd>
+            <dd>{money(item.hourlyFee)}</dd>
           </div>
         )}
       </dl>
-      {editing && (
-        <EditForm
-          initial={{ hourlyFee: item.hourlyFee }}
-          fields={[{ ...amountField('hourlyFee', 'Saatlik ücret (₺)'), autoFocus: true }]}
-          label="Ücreti güncelle"
-          onCancel={onCancel}
-          onSave={async (values) => {
-            await updateTrainerFee(item.id, values.hourlyFee);
-            onSaved();
-          }}
-        />
+      {editing ? (
+        <CatalogForm kind={kind} item={item} onCancel={onCancel} onSaved={onSaved} />
+      ) : (
+        <div className="catalog-actions">
+          <button type="button" className="text-button" onClick={onEdit} aria-label={`${item.name} kaydını düzenle`}>
+            Düzenle
+          </button>
+          <button type="button" className="text-button delete" onClick={onDelete} aria-label={`${item.name} kaydını sil`}>
+            Sil
+          </button>
+        </div>
       )}
     </li>
   );
@@ -125,6 +165,19 @@ export default function CatalogPage({ kind }) {
   const now = useStudioTime();
   const [editingId, setEditingId] = useState(null);
   const [saved, setSaved] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState(null);
+  const [notice, setNotice] = useState(null);
+  // Kayıt değişince kartlar ve ders sayıları API'den yeniden alınır.
+  function refresh(message, item = null) {
+    setEditingId(null);
+    setCreating(false);
+    setRemoving(null);
+    setSaved(item);
+    setNotice(message);
+    items.reload();
+    sessions.reload();
+  }
   return (
     <>
       <PageHeading page={kind} title={config.title} description={config.description}>
@@ -138,14 +191,32 @@ export default function CatalogPage({ kind }) {
           <Icon name="refresh" size={17} />
           Yenile
         </button>
-        <a className="button secondary" href="#sessions">
-          Ders programı
-        </a>
+        <button
+          className="button primary"
+          onClick={() => {
+            setCreating(true);
+            setEditingId(null);
+            setNotice(null);
+          }}
+        >
+          <Icon name="plus" size={18} />
+          Yeni {config.one.toLocaleLowerCase('tr-TR')}
+        </button>
       </PageHeading>
-      {saved && (
+      {notice && (
         <p className="success" role="status">
-          {saved.name} için saatlik ücret güncellendi.
+          {notice}
         </p>
+      )}
+      {creating && (
+        <section className="panel form-panel">
+          <h2>Yeni {config.one.toLocaleLowerCase('tr-TR')}</h2>
+          <CatalogForm
+            kind={kind}
+            onCancel={() => setCreating(false)}
+            onSaved={(item) => refresh(`${item.name} eklendi.`, item)}
+          />
+        </section>
       )}
       <section aria-label={config.title}>
         <Resource resource={items}>
@@ -163,19 +234,31 @@ export default function CatalogPage({ kind }) {
                   onEdit={() => {
                     setEditingId(item.id);
                     setSaved(null);
+                    setNotice(null);
                   }}
                   onCancel={() => setEditingId(null)}
-                  onSaved={() => {
-                    setEditingId(null);
-                    setSaved(item);
-                    items.reload();
-                  }}
+                  onSaved={(updated) => refresh(`${updated.name} kaydedildi.`, updated)}
+                  onDelete={() => setRemoving(item)}
                 />
               ))}
             </ul>
           )}
         </Resource>
       </section>
+      {removing && (
+        <ConfirmDialog
+          title={`${removing.name} silinsin mi?`}
+          confirmLabel={`${config.one} sil`}
+          onClose={() => setRemoving(null)}
+          onConfirm={async () => {
+            // Programda kullanılıyorsa API 409 döndürür; mesaj bu pencerede görünür.
+            await config.remove(removing.id);
+            refresh(`${removing.name} silindi.`);
+          }}
+        >
+          <p>Programda bu kayda bağlı ders varsa silme engellenir; önce dersleri başka kayda taşıyın.</p>
+        </ConfirmDialog>
+      )}
     </>
   );
 }
