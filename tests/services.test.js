@@ -4,18 +4,38 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { API_URL, ApiError } from '../src/api.js';
 import { getDashboardSummary } from '../src/services/dashboard.service.js';
-import { getLessonTypes, getRooms } from '../src/services/catalog.service.js';
-import { createSession, getSessionById, getSessions, getTodaySessions, updateSession } from '../src/services/session.service.js';
-import { getTrainerFee, getTrainers, updateTrainerFee } from '../src/services/trainer.service.js';
 import {
-  createMember, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
-  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee,
+  createLessonType, createRoom, deleteLessonType, deleteRoom, getLessonTypes, getRooms, updateLessonType, updateRoom,
+} from '../src/services/catalog.service.js';
+import { getDueReport } from '../src/services/report.service.js';
+import { createSession, deleteSession, getSessionById, getSessions, getTodaySessions, updateSession } from '../src/services/session.service.js';
+import {
+  createTrainer, deleteTrainer, getTrainerFee, getTrainers, getTrainersWithFees, updateTrainer, updateTrainerFee,
+} from '../src/services/trainer.service.js';
+import {
+  createMember, deleteMember, deleteMemberDue, deleteMemberLesson, getDuesForPeriod, getMemberById, getMemberDue, getMemberLessons, getMemberMonthlyFee, getMembers,
+  updateMember, updateMemberDue, updateMemberLessons, updateMemberMonthlyFee, updateMemberStatus,
 } from '../src/services/member.service.js';
 
 const sessionValues = { date: '2026-12-17', time: '19:30', lessonTypeId: '2', roomId: '3', trainerId: '4' };
 const sessionBody = { date: '2026-12-17', time: '19.30', lessonTypeId: 2, roomId: 3, trainerId: 4 };
 
 const cases = [
+  ['room creation', () => createRoom({ name: ' Salon 4 ' }), '/api/rooms/createRoom', 'POST', { name: 'Salon 4' }],
+  ['room update', () => updateRoom(4, { name: 'Büyük salon' }), '/api/rooms/updateRoom/4', 'PUT', { name: 'Büyük salon' }],
+  ['room delete', () => deleteRoom(4), '/api/rooms/deleteRoom/4', 'DELETE', undefined, 204],
+  ['lesson type creation', () => createLessonType({ name: 'Barre' }), '/api/lesson-types/createLessonType', 'POST', { name: 'Barre' }],
+  ['lesson type update', () => updateLessonType(4, { name: 'Barre' }), '/api/lesson-types/updateLessonType/4', 'PUT', { name: 'Barre' }],
+  ['lesson type delete', () => deleteLessonType(4), '/api/lesson-types/deleteLessonType/4', 'DELETE', undefined, 204],
+  ['trainer creation', () => createTrainer({ name: 'Su', hourlyFee: '450' }), '/api/trainers/createTrainer', 'POST', { name: 'Su', hourlyFee: 450 }],
+  ['trainer update', () => updateTrainer(5, { name: 'Su', hourlyFee: '480.5' }), '/api/trainers/updateTrainer/5', 'PUT', { name: 'Su', hourlyFee: 480.5 }],
+  ['trainer delete', () => deleteTrainer(5), '/api/trainers/deleteTrainer/5', 'DELETE', undefined, 204],
+  ['session delete', () => deleteSession(3), '/api/sessions/deleteSession/3', 'DELETE', undefined, 204],
+  ['member delete', () => deleteMember(7), '/api/members/deleteMember/7', 'DELETE', undefined, 204],
+  ['member status', () => updateMemberStatus(7, false), '/api/members/updateMemberStatus/7', 'PUT', { isActive: false }],
+  ['member lesson delete', () => deleteMemberLesson(7, 2), '/api/members/deleteMemberLesson/7/2', 'DELETE', undefined, 204],
+  ['member due delete', () => deleteMemberDue(7, '2026-12'), '/api/members/deleteMemberDue/7/2026-12', 'DELETE', undefined, 204],
+  ['due report', () => getDueReport({ months: 3, to: '2026-12' }), '/api/reports/getDueReport?months=3&weeks=4&to=2026-12'],
   ['dashboard summary', () => getDashboardSummary(), '/api/dashboard/getDashboardSummary'],
   ['rooms', () => getRooms(), '/api/rooms/getRooms'],
   ['lesson types', () => getLessonTypes(), '/api/lesson-types/getLessonTypes'],
@@ -40,10 +60,12 @@ const cases = [
   ['unpaid member period due update', () => updateMemberDue(1, '2026-12', { amount: '1200.5', isPaid: false }), '/api/members/updateMemberDue/1/2026-12', 'PUT', { amount: 1200.5, isPaid: false }],
 ];
 
-for (const [name, call, path, method = 'GET', body] of cases) {
+// status 204: silme başarılıdır ve gövde yoktur; servis null döndürür.
+for (const [name, call, path, method = 'GET', body, status = 200] of cases) {
   test(name, async ({ mock }) => {
-    const transport = mock.method(globalThis, 'fetch', async () => Response.json({ id: 42 }));
-    assert.deepEqual(await call(), { id: 42 });
+    const transport = mock.method(globalThis, 'fetch', async () =>
+      status === 204 ? new Response(null, { status: 204 }) : Response.json({ id: 42 }));
+    assert.deepEqual(await call(), status === 204 ? null : { id: 42 });
     assert.equal(transport.mock.callCount(), 1);
     const [url, options] = transport.mock.calls[0].arguments;
     assert.equal(url, API_URL + path);
@@ -82,4 +104,31 @@ test('page and hook files do not own API endpoints or make requests directly', (
       assert.doesNotMatch(source, /\/api\/|\brequest\s*\(|\bfetch\s*\(/, name);
     }
   }
+});
+
+test('dues overview pairs every member with the selected period', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url.endsWith('/getMembers') ? [{ id: 1, name: 'Ada' }, { id: 2, name: 'Can' }] : { path: url.replace(API_URL, '') }),
+  );
+  assert.deepEqual(await getDuesForPeriod('2026-12'), [
+    { member: { id: 1, name: 'Ada' }, due: { path: '/api/members/getMemberDue/1/2026-12' } },
+    { member: { id: 2, name: 'Can' }, due: { path: '/api/members/getMemberDue/2/2026-12' } },
+  ]);
+});
+
+test('trainer list carries each trainer’s hourly fee', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async (url) =>
+    Response.json(url.endsWith('/getTrainers') ? [{ id: 1, name: 'Ece' }, { id: 2, name: 'Can' }] : { hourlyFee: Number(url.at(-1)) * 100 }),
+  );
+  assert.deepEqual(await getTrainersWithFees(), [
+    { id: 1, name: 'Ece', hourlyFee: 100 },
+    { id: 2, name: 'Can', hourlyFee: 200 },
+  ]);
+});
+
+
+test('a blocked delete shows the API reason (409)', async ({ mock }) => {
+  mock.method(globalThis, 'fetch', async () => Response.json(
+    { title: 'İşlem yapılamadı.', status: 409, detail: 'Salon 1 silinemez: programda bu salonda 2 ders var.' }, { status: 409 }));
+  await assert.rejects(deleteRoom(1), (error) => error instanceof ApiError && error.status === 409 && /2 ders var/.test(error.message));
 });

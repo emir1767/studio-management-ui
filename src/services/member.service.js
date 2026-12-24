@@ -22,6 +22,16 @@ export function updateMember(memberId, name) {
   });
 }
 
+// Ödenmiş aidatı olan üye silinemez (409); geçmiş korunarak pasife alınır.
+export function updateMemberStatus(memberId, isActive) {
+  return request(`/api/members/updateMemberStatus/${memberId}`, { method: 'PUT', body: { isActive } });
+}
+
+// Sil'e basınca giden istek: DELETE /api/members/deleteMember/{id}. Başarılıysa yanıt 204'tür.
+export function deleteMember(memberId) {
+  return request(`/api/members/deleteMember/${memberId}`, { method: 'DELETE' });
+}
+
 export function getMemberLessons(memberId, options) {
   return request(`/api/members/getMemberLessons/${memberId}`, options);
 }
@@ -31,6 +41,11 @@ export function updateMemberLessons(memberId, lessonTypeIds) {
     method: 'PUT',
     body: { lessonTypeIds },
   });
+}
+
+// Yalnızca bu üyenin bu derse kaydı kalkar; üye ve ders türü silinmez.
+export function deleteMemberLesson(memberId, lessonTypeId) {
+  return request(`/api/members/deleteMemberLesson/${memberId}/${lessonTypeId}`, { method: 'DELETE' });
 }
 
 export function getMemberMonthlyFee(memberId, options) {
@@ -53,4 +68,23 @@ export function updateMemberDue(memberId, period, { amount, isPaid }) {
     method: 'PUT',
     body: { amount: Number(amount), isPaid },
   });
+}
+
+// Yanlış açılan dönem kaydını siler; dönem yeniden "kaydedilmedi" olur.
+export function deleteMemberDue(memberId, period) {
+  return request(`/api/members/deleteMemberDue/${memberId}/${period}`, { method: 'DELETE' });
+}
+
+// API'de toplu liste adresi yok. Üyeleri alıp her birinin kaydını aynı anda isteriz.
+async function forEachMember(load, options) {
+  const members = await getMembers(options);
+  return Promise.all(members.map(async (member) => ({ member, ...(await load(member.id)) })));
+}
+
+export function getDuesForPeriod(period, options) {
+  return forEachMember(async (id) => ({ due: await getMemberDue(id, period, options) }), options);
+}
+
+export function getLessonsForMembers(options) {
+  return forEachMember(async (id) => ({ lessons: (await getMemberLessons(id, options)).lessons }), options);
 }
