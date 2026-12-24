@@ -88,17 +88,9 @@ option { background: #13213f; color: var(--ink); }
 .page-heading { background: radial-gradient(22rem 14rem at 100% 100%, color-mix(in srgb, var(--page) 35%, transparent), transparent 70%), var(--glass); }
 .page-heading .muted { color: var(--muted); }
 .page-heading h1, .home-hero h1 { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--page) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.pose-sun { fill: color-mix(in srgb, var(--page) 40%, transparent); }
-.pose-ring { stroke: rgb(255 255 255 / 25%); }
-.pose-mat { stroke: var(--page); }
-.pose-legs { fill: #d7dcff; }
-.pose-hair { fill: #1c2150; }
-.pose-ball { fill: rgb(255 255 255 / 85%); }
-.pose-far .pose-legs { fill: #9aa3e0; }
 
 /* Genel Bakış */
 .home-hero { background: radial-gradient(30rem 20rem at 90% 80%, rgb(255 207 107 / 22%), transparent 70%), linear-gradient(135deg, rgb(255 138 91 / 22%), rgb(255 255 255 / 4%)); color: var(--ink); }
-.home-hero .pose-ring { stroke: rgb(255 255 255 / 25%); }
 .next-lesson { background: var(--accent); color: var(--plum); box-shadow: var(--glow); }
 .home-hero > .next-lesson.is-empty { background: var(--glass-strong); color: var(--ink); box-shadow: none; }
 .stat-card { color: var(--ink); background: radial-gradient(14rem 8rem at 100% 0%, color-mix(in srgb, var(--page) 30%, transparent), transparent 70%), var(--glass); }

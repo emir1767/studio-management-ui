@@ -1,5 +1,5 @@
 // Yükleme, hata, boş liste ve veri hazır durumlarını ekranda ayırır.
-import Pose from './Pose.jsx';
+import BalanceArt from './BalanceArt.jsx';
 
 export function ErrorMessage({ error, retry }) {
   if (!error) return null;
@@ -12,6 +12,6 @@ export function Resource({ resource, children, empty = 'Henüz kayıt bulunmuyor
   if (empty !== null && Array.isArray(resource.data) && resource.data.length === 0) return <div className="feedback empty" role="status"><strong>Kayıt bulunamadı</strong><p>{empty}</p></div>;
   return resource.data !== null ? children(resource.data) : null;
 }
-export function PageHeading({ page, title, description, children }) {
-  return <div className="page-heading"><h1>{title}</h1><p className="muted">{description}</p><div className="heading-actions">{children}</div><Pose page={page} /></div>;
+export function PageHeading({ title, description, children }) {
+  return <div className="page-heading"><h1>{title}</h1><p className="muted">{description}</p><div className="heading-actions">{children}</div><BalanceArt /></div>;
 }
