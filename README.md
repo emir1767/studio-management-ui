@@ -30,7 +30,7 @@ Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalışt
 - `src/api.js`: Ortak API adresi, HTTP isteği ve hata işleme.
 - `src/hooks/useResource.js`: Bir servis fonksiyonunu çalıştırır; yükleme, hata, iptal ve yenileme durumlarını yönetir.
 - `src/studio-theme.css`: Renk, tipografi ve ortak görsel kimlik.
-- `src/glass-theme.css`: Gece teması: koyu gece mavisi zemin, buzlu cam kutular, turkuaz-menekşe vurgular. `main.jsx` içindeki import satırı kaldırılırsa açık tema geri gelir.
+- `src/glass-theme.css`: Gece teması: koyu lacivert zemin, buzlu cam kutular, altın-turuncu vurgular. `main.jsx` içindeki import satırı kaldırılırsa açık tema geri gelir.
 
 Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
 
