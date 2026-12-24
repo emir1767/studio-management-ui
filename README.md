@@ -45,6 +45,7 @@ ve veritabanı parolası bu depoda **yoktur**. Geliştirmeler `developer` dalın
 |---|---|---|
 | Hazır | Sayfa/bileşen/servis ayrımı, `useResource`, `api.js`, üye ve oturum ekleme-düzenleme, eğitmen ücreti, aidat formu | Başlangıç reposu |
 | Değişti | Gece teması: cam görünümlü kutular, ışıklı düğmeler, noktalı durum rozetleri | `glass-theme.css`, `main.jsx` |
+| Değişti | Üye listesindeki **No** sütunu listedeki sırayı gösterir; üye silinince numaralar boşluk kalmadan kayar. Veritabanı kimliği (`id`) değişmez ve ekranda gösterilmez; aidat, ders kaydı, istekler ve `#dues/{id}` adresleri onu kullanır | `MembersPage.jsx` |
 | Değişti | Bütün görünüm: her ekranın rengi, çizilmiş pilates figürü (`Pose.jsx`), koyu menü, kartlar, telefon/tablet düzeni | `studio-theme.css`, `Pose.jsx`, `Sidebar.jsx`, `Toolbar.jsx` |
 | Değişti | Genel Bakış: sıradaki ders, özet kartları, günün akışı, haftanın dersleri, aidat halkası | `HomePage.jsx`, `NextLesson.jsx`, `DueRing.jsx`, `WeekLoad.jsx` |
 | Eklendi | Haftalık ders takvimi ve şu anki saat çizgisi; boş saate tıklayınca form o gün/saatle açılır | `WeekCalendar.jsx`, `SessionsPage.jsx` |

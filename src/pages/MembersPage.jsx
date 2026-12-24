@@ -34,11 +34,12 @@ function MemberEditor({ id, onSaved, onCancel }) {
   return id ? <Resource resource={member}>{form}</Resource> : form({ name: '' });
 }
 
-// Ad içinde veya tam üye numarasında arar; yüklenmiş listeyi kullanır, istek göndermez.
-function filterMembers(members, query) {
+// Ad içinde veya listede görünen tam numarada arar; yüklenmiş listeyi kullanır, istek göndermez.
+function filterMembers(members, query, orderOf) {
   const term = query.trim().replace(/^#/, '').toLocaleLowerCase('tr-TR');
   return members.filter(
-    (member) => member.name.toLocaleLowerCase('tr-TR').includes(term) || String(member.id) === term,
+    (member) =>
+      member.name.toLocaleLowerCase('tr-TR').includes(term) || String(orderOf?.get(member.id)) === term,
   );
 }
 
@@ -55,7 +56,6 @@ function MemberRow({ member, order, saved, onEdit, onDelete, onDeactivate, onAct
         {member.isActive === false && <span className="badge unrecorded">Pasif</span>}
         {saved && <span className="badge paid">Kaydedildi</span>}
       </td>
-      <td className="member-number">{member.id}</td>
       <td className="member-actions">
         <button
           type="button"
@@ -106,10 +106,11 @@ export default function MembersPage({ startCreating = false }) {
   const [saved, setSaved] = useState(null);
   const [removing, setRemoving] = useState(null);
   const [notice, setNotice] = useState(null);
-  const visible = members.data && filterMembers(members.data, query);
-  // Sıra, API'den gelen güncel listedeki yerdir; üye silinince liste yenilenir ve sıra kendiliğinden kayar.
-  // Üye no ise veritabanındaki sabit kimliktir; aidat ve ders kayıtları ona bağlı olduğu için değişmez.
+  // Listede görünen numara, API'den gelen güncel listedeki yerdir: üye silinince liste yenilenir ve
+  // numaralar boşluk kalmadan kayar. Veritabanı kimliği (member.id) ekranda gösterilmez; aidat ve
+  // ders kayıtları ona bağlı olduğu için değişmez, istekler ve #dues/{id} adresleri onu kullanır.
   const orderOf = new Map(members.data?.map((member, index) => [member.id, index + 1]));
+  const visible = members.data && filterMembers(members.data, query, orderOf);
 
   function openForm(member) {
     setEditing(member);
@@ -126,7 +127,7 @@ export default function MembersPage({ startCreating = false }) {
   function onSaved(member) {
     setEditing(null);
     // Yeni adı aramaya uymasa bile kaydedilen üye listede görünsün.
-    if (!filterMembers([member], query).length) setQuery('');
+    if (!filterMembers([member], query, orderOf).length) setQuery('');
     setSaved(member);
     // Kayıt başarılı olunca listeyi API'den yeniden alırız.
     members.reload();
@@ -177,7 +178,7 @@ export default function MembersPage({ startCreating = false }) {
             <Icon name="search" size={18} />
             <input
               type="search"
-              placeholder="Ad veya üye no ile ara"
+              placeholder="Ad veya no ile ara"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -203,9 +204,8 @@ export default function MembersPage({ startCreating = false }) {
               <table className="member-table">
                 <thead>
                   <tr>
-                    <th>Sıra</th>
+                    <th>No</th>
                     <th>Üye</th>
-                    <th>Üye no</th>
                     <th>İşlemler</th>
                   </tr>
                 </thead>
@@ -214,7 +214,7 @@ export default function MembersPage({ startCreating = false }) {
                     // Düzenleme formu, üyenin kendi satırında açılır.
                     editing?.id === member.id ? (
                       <tr key={member.id} className="member-editing">
-                        <td colSpan={4}>
+                        <td colSpan={3}>
                           <MemberEditor
                             id={member.id}
                             onCancel={() => setEditing(null)}
@@ -268,11 +268,11 @@ export default function MembersPage({ startCreating = false }) {
           onConfirm={async () => {
             // Yalnızca seçilen numaradaki üye silinir; aynı adlı başka üye etkilenmez.
             await deleteMember(removing.id);
-            finish(`${removing.name} (No ${removing.id}) silindi.`);
+            finish(`${removing.name} silindi; numaralar yeniden sıralandı.`);
           }}
         >
           <p>
-            Üye no <strong>{removing.id}</strong>. Silinirse üyenin ders kayıtları ve henüz ödenmemiş aidatları da
+            Listedeki no <strong>{orderOf.get(removing.id)}</strong>. Silinirse üyenin ders kayıtları ve henüz ödenmemiş aidatları da
             silinir. Bu işlem geri alınamaz.
           </p>
           <p>

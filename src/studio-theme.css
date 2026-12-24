@@ -273,7 +273,6 @@ tr:hover td { background: var(--soft); }
 .member-table td { padding-block: 9px; }
 .member-table th:first-child { width: 64px; padding-right: 0; }
 .member-table td.member-order { padding-right: 0; }
-.member-table th:nth-child(3) { width: 96px; }
 .member-order { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
 .member-table th:last-child { width: 330px; }
 .member-name { font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
@@ -420,7 +419,6 @@ tr:hover td { background: var(--soft); }
   .member-table td, .member-table th { padding-inline: 12px; }
   .member-table td:first-child, .member-table th:first-child { padding-left: 24px; }
   .member-table th:first-child { width: 56px; }
-  .member-table th:nth-child(3) { width: 76px; }
   .member-table th:last-child { width: 1%; }
   .member-actions { white-space: nowrap; }
   .member-actions .text-button { margin-right: 0; padding-inline: 8px; }
@@ -485,7 +483,7 @@ tr:hover td { background: var(--soft); }
   /* Tablo yana kaymasın: her üye, adı üstte işlemleri altta olan bir satıra dönüşür. */
   .member-table, .member-table tbody { display: block; }
   .member-table thead { display: none; }
-  .member-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; padding: 12px 16px 6px; border-top: 1px solid var(--line); }
+  .member-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; padding: 12px 16px 6px; border-top: 1px solid var(--line); }
   .member-order { align-self: center; }
   .member-order::after { content: "."; }
   .member-table td { padding: 0; border: 0; }
