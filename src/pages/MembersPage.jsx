@@ -45,9 +45,10 @@ function filterMembers(members, query) {
 // Kayıttan sonra liste yenilenince kaydedilen satırı görünür alana getirir.
 const showRow = (row) => row?.scrollIntoView({ block: 'center' });
 
-function MemberRow({ member, saved, onEdit, onDelete, onDeactivate, onActivate }) {
+function MemberRow({ member, order, saved, onEdit, onDelete, onDeactivate, onActivate }) {
   return (
     <tr ref={saved ? showRow : undefined} className={`${saved ? 'is-saved' : ''} ${member.isActive === false ? 'is-passive' : ''}`}>
+      <td className="member-order">{order}</td>
       <td className="member-name">
         <Avatar name={member.name} />
         {member.name}
@@ -106,6 +107,9 @@ export default function MembersPage({ startCreating = false }) {
   const [removing, setRemoving] = useState(null);
   const [notice, setNotice] = useState(null);
   const visible = members.data && filterMembers(members.data, query);
+  // Sıra, API'den gelen güncel listedeki yerdir; üye silinince liste yenilenir ve sıra kendiliğinden kayar.
+  // Üye no ise veritabanındaki sabit kimliktir; aidat ve ders kayıtları ona bağlı olduğu için değişmez.
+  const orderOf = new Map(members.data?.map((member, index) => [member.id, index + 1]));
 
   function openForm(member) {
     setEditing(member);
@@ -199,6 +203,7 @@ export default function MembersPage({ startCreating = false }) {
               <table className="member-table">
                 <thead>
                   <tr>
+                    <th>Sıra</th>
                     <th>Üye</th>
                     <th>Üye no</th>
                     <th>İşlemler</th>
@@ -209,7 +214,7 @@ export default function MembersPage({ startCreating = false }) {
                     // Düzenleme formu, üyenin kendi satırında açılır.
                     editing?.id === member.id ? (
                       <tr key={member.id} className="member-editing">
-                        <td colSpan={3}>
+                        <td colSpan={4}>
                           <MemberEditor
                             id={member.id}
                             onCancel={() => setEditing(null)}
@@ -221,6 +226,7 @@ export default function MembersPage({ startCreating = false }) {
                       <MemberRow
                         key={member.id}
                         member={member}
+                        order={orderOf.get(member.id)}
                         saved={saved?.id === member.id}
                         onEdit={() => openForm(member)}
                         onDelete={() => setRemoving(member)}

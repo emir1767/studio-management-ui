@@ -271,7 +271,10 @@ tr:hover td { background: var(--soft); }
 .member-count { margin: 0 0 0 auto; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .member-table td, .member-table th { padding-inline: 24px; }
 .member-table td { padding-block: 9px; }
-.member-table th:nth-child(2) { width: 130px; }
+.member-table th:first-child { width: 64px; padding-right: 0; }
+.member-table td.member-order { padding-right: 0; }
+.member-table th:nth-child(3) { width: 96px; }
+.member-order { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
 .member-table th:last-child { width: 330px; }
 .member-name { font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 .member-name .badge { margin-left: 10px; }
@@ -412,6 +415,16 @@ tr:hover td { background: var(--soft); }
   .due-table .record-actions .button { padding-inline: 11px; }
   .session-table td:first-child { white-space: normal; }
   .session-table .initial, .record-table .person-avatar { display: none; }
+  /* Üyeler: beş işlem düğmesi sığsın, ad tek satırda kalsın. */
+  .member-table .person-avatar { display: none; }
+  .member-table td, .member-table th { padding-inline: 12px; }
+  .member-table td:first-child, .member-table th:first-child { padding-left: 24px; }
+  .member-table th:first-child { width: 56px; }
+  .member-table th:nth-child(3) { width: 76px; }
+  .member-table th:last-child { width: 1%; }
+  .member-actions { white-space: nowrap; }
+  .member-actions .text-button { margin-right: 0; padding-inline: 8px; }
+  .member-actions .text-button:first-child { margin-left: -8px; }
   .stat-icon { width: 40px; height: 40px; right: 12px; }
 }
 
@@ -472,7 +485,9 @@ tr:hover td { background: var(--soft); }
   /* Tablo yana kaymasın: her üye, adı üstte işlemleri altta olan bir satıra dönüşür. */
   .member-table, .member-table tbody { display: block; }
   .member-table thead { display: none; }
-  .member-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px 6px; border-top: 1px solid var(--line); }
+  .member-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; padding: 12px 16px 6px; border-top: 1px solid var(--line); }
+  .member-order { align-self: center; }
+  .member-order::after { content: "."; }
   .member-table td { padding: 0; border: 0; }
   .member-number { align-self: center; }
   .member-number::before { content: "No "; }
