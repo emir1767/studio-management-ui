@@ -1,0 +1,176 @@
+/* Gece teması: koyu gece mavisi zemin, buzlu cam kutular, turkuaz-menekşe vurgular.
+   studio-theme.css'ten sonra yüklenir; yalnızca renkleri ve yüzeyleri değiştirir, yerleşime dokunmaz.
+   Bu dosyanın import satırı main.jsx'ten kaldırılırsa eski açık tema geri gelir. */
+:root {
+  color-scheme: dark;
+  --night: #080c26;
+  --night-2: #10164a;
+  --glass: rgb(255 255 255 / 6%);
+  --glass-strong: rgb(255 255 255 / 10%);
+  --glass-border: rgb(255 255 255 / 12%);
+  --teal: #2ee6c8;
+  --violet: #8b7bff;
+  --accent: linear-gradient(135deg, var(--teal), var(--violet));
+  --glow: 0 0 0 1px rgb(139 123 255 / 35%), 0 10px 30px -8px rgb(46 230 200 / 45%);
+
+  --ground: var(--night);
+  --surface: var(--glass);
+  --ink: #eef1ff;
+  --muted: #a5aed6;
+  --border: var(--glass-border);
+  --line: rgb(255 255 255 / 8%);
+  --line-strong: rgb(255 255 255 / 18%);
+  --soft: rgb(255 255 255 / 4%);
+  --hover: rgb(255 255 255 / 8%);
+  --brand: var(--violet);
+  --brand-hover: #a294ff;
+  --brand-soft: rgb(139 123 255 / 18%);
+  --plum: #0b1030;
+  --coral-soft: rgb(249 112 79 / 16%);
+  --shadow: 0 18px 40px -24px rgb(0 0 0 / 80%);
+}
+
+/* Zemin: köşelerde hafif turkuaz ve menekşe ışık */
+body {
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(139 123 255 / 28%), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, rgb(46 230 200 / 16%), transparent 60%),
+    linear-gradient(160deg, var(--night-2), var(--night) 55%);
+  background-attachment: fixed;
+}
+::selection { background: rgb(139 123 255 / 45%); }
+:focus-visible { outline-color: var(--teal); }
+option { background: #141a44; color: var(--ink); }
+
+/* Cam yüzeyler */
+.panel, .catalog-card, .stat-card, .page-heading, .home-hero {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+/* Sol menü */
+.sidebar { background: rgb(6 9 30 / 72%); border-right: 1px solid var(--glass-border); backdrop-filter: blur(18px); color: var(--muted); }
+.brand-caption, .nav-label { color: #7f89bb; }
+.nav-label { text-transform: uppercase; font-size: .7rem; letter-spacing: .12em; font-weight: 700; }
+.sidebar nav a { color: #d4d9f7; }
+.sidebar nav a:hover { background: var(--hover); }
+.sidebar nav a.active { background: linear-gradient(90deg, rgb(46 230 200 / 22%), rgb(139 123 255 / 22%)); box-shadow: inset 0 0 0 1px rgb(139 123 255 / 40%), 0 8px 24px -12px rgb(46 230 200 / 60%); }
+.sidebar nav a.active .nav-icon { background: var(--accent); color: var(--plum); }
+.nav-group + .nav-group { border-color: var(--glass-border); }
+
+/* Üst çubuk */
+.toolbar { background: rgb(8 12 38 / 65%); border-bottom: 1px solid var(--glass-border); backdrop-filter: blur(16px); }
+.toolbar-group::after { color: var(--line-strong); }
+.toolbar-date { padding: 6px 12px; border: 1px solid var(--glass-border); border-radius: 999px; background: var(--glass); color: var(--ink); }
+.app-footer { border-color: var(--glass-border); }
+
+/* Düğmeler */
+.primary, .page-heading .primary { background: var(--accent); color: var(--plum); box-shadow: var(--glow); }
+.primary:hover, .page-heading .primary:hover { background: var(--accent); filter: brightness(1.1); }
+.secondary { background: var(--glass); color: var(--ink); border-color: var(--glass-border); }
+.secondary:hover { background: var(--glass-strong); border-color: rgb(255 255 255 / 25%); }
+.page-heading .button.secondary, .page-heading .member-switch { border-color: var(--glass-border); }
+.text-button { color: #9fe9ff; }
+.member-actions .text-button, .record-actions .text-button { color: #9fe9ff; }
+.member-actions .text-button:hover, .record-actions .text-button:hover, .catalog-actions .text-button:hover, .catalog-card dd .text-button:hover { background: rgb(46 230 200 / 12%); }
+.text-button.delete { color: #ff9a85; }
+.member-actions .text-button.delete:hover, .catalog-actions .delete:hover { background: var(--coral-soft); }
+.danger { background: linear-gradient(135deg, #ff6b6b, #e0457b); box-shadow: 0 8px 24px -10px rgb(255 90 110 / 70%); }
+.danger:hover { background: linear-gradient(135deg, #ff6b6b, #e0457b); filter: brightness(1.1); }
+.danger-outline { background: transparent; color: #ff9a85; border-color: rgb(255 120 110 / 45%); }
+.hero-button { border-color: var(--glass-border); background: var(--glass); }
+.hero-button:hover { background: var(--glass-strong); }
+
+/* Ekran başlığı: cam kutu, sağda ekranın renginde ışık */
+.page-heading { background: radial-gradient(22rem 14rem at 100% 100%, color-mix(in srgb, var(--page) 35%, transparent), transparent 70%), var(--glass); }
+.page-heading .muted { color: var(--muted); }
+.page-heading h1, .home-hero h1 { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--page) 70%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pose-sun { fill: color-mix(in srgb, var(--page) 40%, transparent); }
+.pose-ring { stroke: rgb(255 255 255 / 25%); }
+.pose-mat { stroke: var(--page); }
+.pose-legs { fill: #d7dcff; }
+.pose-hair { fill: #1c2150; }
+.pose-ball { fill: rgb(255 255 255 / 85%); }
+.pose-far .pose-legs { fill: #9aa3e0; }
+
+/* Genel Bakış */
+.home-hero { background: radial-gradient(30rem 20rem at 90% 80%, rgb(46 230 200 / 22%), transparent 70%), linear-gradient(135deg, rgb(139 123 255 / 22%), rgb(255 255 255 / 4%)); color: var(--ink); }
+.home-hero .pose-ring { stroke: rgb(255 255 255 / 25%); }
+.next-lesson { background: var(--accent); color: var(--plum); box-shadow: var(--glow); }
+.home-hero > .next-lesson.is-empty { background: var(--glass-strong); color: var(--ink); box-shadow: none; }
+.stat-card { color: var(--ink); background: radial-gradient(14rem 8rem at 100% 0%, color-mix(in srgb, var(--page) 30%, transparent), transparent 70%), var(--glass); }
+.stat-card:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page) 70%, transparent), var(--shadow); }
+.stat-label { color: var(--muted); }
+.stat-icon { background: var(--page); color: var(--plum); box-shadow: 0 6px 20px -6px var(--page); }
+.week-load-stack { background: var(--soft); }
+.week-load .is-today .week-load-stack { background: rgb(46 230 200 / 12%); box-shadow: inset 0 0 0 1px rgb(46 230 200 / 35%); }
+.week-load .is-today .week-load-day, .week-load .is-today b { color: var(--teal); }
+.due-ring-paid, .due-bar-paid, .week-bars-track span { stroke: var(--teal); background: var(--accent); }
+.due-ring-unrecorded { stroke: rgb(255 255 255 / 14%); }
+.due-bar-unrecorded { background: rgb(255 255 255 / 18%); }
+.home-collected { background: rgb(46 230 200 / 12%); color: #8ff5e2; }
+.agenda-item.is-next .agenda-status { color: var(--plum); }
+
+/* Ders türü renkleri: cam üstünde yarı saydam tonlar */
+.lesson-blue { --lesson-bg: rgb(80 150 255 / 20%); --lesson-ink: #a9cdff; --lesson-solid: #5ea2ff; }
+.lesson-green { --lesson-bg: rgb(46 230 200 / 16%); --lesson-ink: #8ff5e2; --lesson-solid: #2ee6c8; }
+.lesson-violet { --lesson-bg: rgb(139 123 255 / 22%); --lesson-ink: #cdc4ff; --lesson-solid: #8b7bff; }
+.lesson-amber { --lesson-bg: rgb(255 190 80 / 18%); --lesson-ink: #ffd88a; --lesson-solid: #ffb547; }
+
+/* Tablolar */
+th { background: rgb(255 255 255 / 3%); color: #8c96c4; text-transform: uppercase; font-size: .72rem; letter-spacing: .08em; }
+tr:hover td { background: rgb(255 255 255 / 4%); }
+.is-saved td, .is-saved:hover td, .is-saved, .member-table .is-saved { background: rgb(46 230 200 / 10%); }
+.initial, .week-dots span { background: var(--glass-strong); color: var(--ink); }
+.week-grid td.is-today, .week-grid tr:hover td.is-today { background: rgb(46 230 200 / 6%); }
+.week-grid thead th.is-today { color: var(--teal); }
+.is-today .week-day-number { background: var(--accent); color: var(--plum); }
+.week-dots .is-today { box-shadow: 0 0 0 1.5px var(--night), 0 0 0 3px var(--teal); }
+
+/* Durum rozetleri: başında küçük ışıklı nokta olan hap */
+.badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 35%, transparent); }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.paid { background: rgb(46 230 200 / 14%); color: #7ff0dc; }
+.unpaid { background: rgb(255 120 110 / 14%); color: #ffa394; }
+.unrecorded, .member-name .badge.unrecorded { background: var(--glass-strong); color: #c3c9ec; }
+
+/* Formlar ve seçim kutuları */
+.field input, .field select, .schedule-filters input, .schedule-filters select, .member-switch, .room-filter button {
+  background-color: rgb(255 255 255 / 6%);
+  border-color: var(--glass-border);
+  color: var(--ink);
+}
+.field input::placeholder, .schedule-filters input::placeholder { color: #7f89bb; }
+.field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgb(46 230 200 / 18%); }
+.member-search input { border-radius: 999px; }
+.room-filter button:hover { background: var(--glass-strong); }
+.room-filter button[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--plum); box-shadow: var(--glow); }
+.view-switch { background: var(--glass); border: 1px solid var(--glass-border); }
+.view-switch button { color: var(--muted); }
+.view-switch button[aria-pressed="true"] { background: var(--accent); color: var(--plum); box-shadow: none; }
+.week-nav .icon-button { border-color: var(--glass-border); }
+.checks .check-label { border-color: var(--glass-border); }
+.checks .check-label:hover { border-color: rgb(255 255 255 / 30%); }
+.due-totals button[aria-pressed="true"] { background: var(--glass-strong); }
+.selection-summary { background: rgb(139 123 255 / 14%); color: #cdc4ff; }
+.catalog-icon, .catalog-top .person-avatar { background: rgb(255 255 255 / 12%); }
+.tag-remove:hover { background: rgb(255 255 255 / 18%); }
+.member-editing td, .member-editing:hover td, .record-table .member-editing, .member-table .member-editing { background: rgb(255 255 255 / 4%); }
+
+/* Bildirimler, yükleniyor ve onay penceresi */
+.feedback.empty { background: var(--soft); }
+.error { background: rgb(255 100 110 / 12%); color: #ffb3a8; border-color: rgb(255 100 110 / 35%); }
+.success { background: rgb(46 230 200 / 12%); color: #8ff5e2; border-color: rgb(46 230 200 / 35%); }
+.skeleton { background: rgb(255 255 255 / 10%); }
+.spinner { border-color: rgb(255 255 255 / 15%); border-top-color: var(--teal); }
+.confirm-dialog { background: #141a44; border: 1px solid var(--glass-border); box-shadow: 0 30px 80px rgb(0 0 0 / 60%); }
+.confirm-dialog::backdrop { background: rgb(4 6 20 / 70%); backdrop-filter: blur(4px); }
+.menu-backdrop { background: rgb(4 6 20 / 60%); }
+.skip-link { background: #141a44; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .sidebar { background: rgb(8 12 38 / 96%); }
+}

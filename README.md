@@ -30,6 +30,7 @@ Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalışt
 - `src/api.js`: Ortak API adresi, HTTP isteği ve hata işleme.
 - `src/hooks/useResource.js`: Bir servis fonksiyonunu çalıştırır; yükleme, hata, iptal ve yenileme durumlarını yönetir.
 - `src/studio-theme.css`: Renk, tipografi ve ortak görsel kimlik.
+- `src/glass-theme.css`: Gece teması: koyu gece mavisi zemin, buzlu cam kutular, turkuaz-menekşe vurgular. `main.jsx` içindeki import satırı kaldırılırsa açık tema geri gelir.
 
 Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
 
@@ -43,6 +44,7 @@ ve veritabanı parolası bu depoda **yoktur**. Geliştirmeler `developer` dalın
 | | Ne | Nerede |
 |---|---|---|
 | Hazır | Sayfa/bileşen/servis ayrımı, `useResource`, `api.js`, üye ve oturum ekleme-düzenleme, eğitmen ücreti, aidat formu | Başlangıç reposu |
+| Değişti | Gece teması: cam görünümlü kutular, ışıklı düğmeler, noktalı durum rozetleri | `glass-theme.css`, `main.jsx` |
 | Değişti | Bütün görünüm: her ekranın rengi, çizilmiş pilates figürü (`Pose.jsx`), koyu menü, kartlar, telefon/tablet düzeni | `studio-theme.css`, `Pose.jsx`, `Sidebar.jsx`, `Toolbar.jsx` |
 | Değişti | Genel Bakış: sıradaki ders, özet kartları, günün akışı, haftanın dersleri, aidat halkası | `HomePage.jsx`, `NextLesson.jsx`, `DueRing.jsx`, `WeekLoad.jsx` |
 | Eklendi | Haftalık ders takvimi ve şu anki saat çizgisi; boş saate tıklayınca form o gün/saatle açılır | `WeekCalendar.jsx`, `SessionsPage.jsx` |
