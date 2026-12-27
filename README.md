@@ -81,6 +81,6 @@ Fotoğraflar ve video ücretsiz lisanslıdır; projenin içinde (`public/`) durd
 |---|---|---|
 | `public/media/studio-loop.mp4` | [Pexels](https://www.pexels.com/video/a-man-teaching-a-woman-how-to-use-a-pilates-reformer-6023188/) (Pexels License) | Kampus Production |
 | `public/photos/studio.jpg` | [Unsplash](https://unsplash.com/photos/a-room-filled-with-lots-of-machines-and-a-plant-7UoAoaVVyRE) (Unsplash License) | Ahmet Kurt |
-| `public/photos/reformer.jpg` | [Unsplash](https://unsplash.com/photos/woman-doing-pilates-on-a-reformer-machine-Zp4APUiwEsM) (Unsplash License) | Roxana Popovici |
-| `public/photos/class.jpg` | [Unsplash](https://unsplash.com/photos/three-women-doing-bridge-pose-yoga-Mlnt5avLxaY) (Unsplash License) | Jan Suchánek |
-| `public/photos/calm.jpg` | [Unsplash](https://unsplash.com/photos/modern-yoga-studio-with-large-windows-and-mats-oaJaBFVMUQ4) (Unsplash License) | eran design |
+| `public/photos/reformer.jpg` | [Pexels](https://www.pexels.com/photo/a-modern-fitness-studio-18499500/) (Pexels License) | Lê Đức |
+| `public/photos/class.jpg` | [Pexels](https://www.pexels.com/photo/women-in-the-gym-using-the-exercise-equipment-8769163/) (Pexels License) | Gustavo Fring |
+| `public/photos/calm.jpg` | [Pexels](https://www.pexels.com/photo/a-modern-fitness-studio-18499505/) (Pexels License) | Lê Đức |
