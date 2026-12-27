@@ -1,5 +1,5 @@
 // Yükleme, hata, boş liste ve veri hazır durumlarını ekranda ayırır.
-import BalanceArt from './BalanceArt.jsx';
+import PilatesArt, { sceneFor } from './PilatesArt.jsx';
 
 export function ErrorMessage({ error, retry }) {
   if (!error) return null;
@@ -13,5 +13,5 @@ export function Resource({ resource, children, empty = 'Henüz kayıt bulunmuyor
   return resource.data !== null ? children(resource.data) : null;
 }
 export function PageHeading({ title, description, children }) {
-  return <div className="page-heading"><h1>{title}</h1><p className="muted">{description}</p><div className="heading-actions">{children}</div><BalanceArt /></div>;
+  return <div className="page-heading"><h1>{title}</h1><p className="muted">{description}</p><div className="heading-actions">{children}</div><PilatesArt scene={sceneFor(window.location.hash.slice(1).split('/')[0])} /></div>;
 }

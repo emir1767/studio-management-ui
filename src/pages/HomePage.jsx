@@ -11,7 +11,7 @@ import DayAgenda from '../components/DayAgenda.jsx';
 import DueRing from '../components/DueRing.jsx';
 import Icon from '../components/Icon.jsx';
 import NextLesson from '../components/NextLesson.jsx';
-import BalanceArt from '../components/BalanceArt.jsx';
+import PilatesArt from '../components/PilatesArt.jsx';
 import StatCard from '../components/StatCard.jsx';
 import WeekLoad from '../components/WeekLoad.jsx';
 import { statuses, summarizeDues } from '../dues.js';
@@ -72,6 +72,7 @@ export default function HomePage() {
 
   return <>
     <section className="home-hero" aria-labelledby="home-title">
+      <p className="hero-eyebrow">Denge Pilates · Stüdyo paneli</p>
       <h1 id="home-title">{day.title}</h1>
       <p>{day.detail}</p>
       <Resource resource={program} empty={null}>
@@ -82,7 +83,7 @@ export default function HomePage() {
         <a className="button hero-button" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
         <button className="icon-button hero-button" type="button" aria-label="Genel bakışı yenile" title="Genel bakışı yenile" onClick={() => [summary, today, program, dues].forEach((resource) => resource.reload())}><Icon name="refresh" size={18} /></button>
       </div>
-      <BalanceArt />
+      <PilatesArt scene="reformer" />
     </section>
 
     <section aria-label="Stüdyo özeti">

@@ -90,24 +90,8 @@ main { padding-top: 32px; }
 .page-heading .primary { background: var(--plum); color: #fff; }
 .page-heading .primary:hover { background: #4b2857; }
 
-/* Denge taşları görseli (BalanceArt.jsx): ekranın renginde ışık, yavaşça süzülen taşlar, parlayan yıldızlar */
+/* Başlık çizimi (PilatesArt.jsx): renkleri pilates-theme.css içindeki art-* sınıflarında. */
 .deco { display: block; overflow: visible; }
-.deco-glow-in { stop-color: var(--page); stop-opacity: .45; }
-.deco-glow-out { stop-color: var(--page); stop-opacity: 0; }
-.deco-page-light { stop-color: color-mix(in srgb, var(--page) 55%, #fff); }
-.deco-page-dark { stop-color: color-mix(in srgb, var(--page) 80%, #000); }
-.deco-orbits { fill: none; stroke: rgb(255 255 255 / 30%); stroke-width: 1.2; transform-origin: 150px 120px; animation: deco-turn 40s linear infinite; }
-.deco-moon { fill: var(--page); filter: drop-shadow(0 0 6px var(--page)); }
-.deco-moon.is-small { fill: #fff; filter: drop-shadow(0 0 5px #fff); }
-.deco-shadow { fill: rgb(0 0 0 / 28%); filter: blur(4px); }
-.deco-stones { animation: deco-float 6s ease-in-out infinite; }
-.deco-stones ellipse:not(.deco-shine) { filter: drop-shadow(0 6px 8px rgb(0 0 0 / 30%)); }
-.deco-shine { fill: rgb(255 255 255 / 45%); }
-.deco-sparkles path { fill: #fff; transform-box: fill-box; transform-origin: center; animation: deco-twinkle 3s ease-in-out infinite; }
-@keyframes deco-float { 50% { transform: translateY(-6px); } }
-@keyframes deco-turn { to { transform: rotate(360deg); } }
-@keyframes deco-twinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .deco * { animation: none !important; } }
 
 
 /* Kişi baş harfleri */

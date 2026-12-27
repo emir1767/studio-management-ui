@@ -30,7 +30,7 @@ Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalışt
 - `src/api.js`: Ortak API adresi, HTTP isteği ve hata işleme.
 - `src/hooks/useResource.js`: Bir servis fonksiyonunu çalıştırır; yükleme, hata, iptal ve yenileme durumlarını yönetir.
 - `src/studio-theme.css`: Renk, tipografi ve ortak görsel kimlik.
-- `src/glass-theme.css`: Gece teması: koyu lacivert zemin, buzlu cam kutular, altın-turuncu vurgular. `main.jsx` içindeki import satırı kaldırılırsa açık tema geri gelir.
+- `src/pilates-theme.css`: Pilates teması: krem zemin, beyaz ve bej kartlar, adaçayı yeşili vurgular, kahve tonlu yazılar, yumuşak gölgeler. Pilates çizimlerinin renkleri de buradadır (`art-*`). `main.jsx` içindeki import satırı kaldırılırsa `studio-theme.css` renkleri geri gelir.
 
 Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
 
@@ -44,9 +44,9 @@ ve veritabanı parolası bu depoda **yoktur**. Geliştirmeler `developer` dalın
 | | Ne | Nerede |
 |---|---|---|
 | Hazır | Sayfa/bileşen/servis ayrımı, `useResource`, `api.js`, üye ve oturum ekleme-düzenleme, eğitmen ücreti, aidat formu | Başlangıç reposu |
-| Değişti | Gece teması: cam görünümlü kutular, ışıklı düğmeler, noktalı durum rozetleri | `glass-theme.css`, `main.jsx` |
+| Değişti | Pilates teması: krem, bej, beyaz, pastel yeşil ve kahve paleti; açık renkli sol menü, beyaz kartlar, serif başlıklar | `pilates-theme.css`, `main.jsx` |
 | Değişti | Üye listesindeki **No** sütunu listedeki sırayı gösterir; üye silinince numaralar boşluk kalmadan kayar. Veritabanı kimliği (`id`) değişmez ve ekranda gösterilmez; aidat, ders kaydı, istekler ve `#dues/{id}` adresleri onu kullanır | `MembersPage.jsx` |
-| Değişti | Bütün görünüm: her ekranın rengi, her başlıkta süzülen denge taşları görseli (`BalanceArt.jsx`), koyu menü, kartlar, telefon/tablet düzeni | `studio-theme.css`, `BalanceArt.jsx`, `Sidebar.jsx`, `Toolbar.jsx` |
+| Değişti | Bütün görünüm: her ekranın rengi, başlıklarda pilates çizimleri (reformer, matta teaser duruşu, stüdyo ekipmanları), kartlar, telefon/tablet düzeni | `studio-theme.css`, `PilatesArt.jsx`, `Feedback.jsx`, `HomePage.jsx`, `Sidebar.jsx` |
 | Değişti | Genel Bakış: sıradaki ders, özet kartları, günün akışı, haftanın dersleri, aidat halkası | `HomePage.jsx`, `NextLesson.jsx`, `DueRing.jsx`, `WeekLoad.jsx` |
 | Eklendi | Haftalık ders takvimi ve şu anki saat çizgisi; boş saate tıklayınca form o gün/saatle açılır | `WeekCalendar.jsx`, `SessionsPage.jsx` |
 | Eklendi | **Silme** (onay penceresiyle): üye, salon, eğitmen, ders türü, oturum, tek ders kaydı, hatalı aidat | `ConfirmDialog.jsx` ve ilgili sayfalar |
