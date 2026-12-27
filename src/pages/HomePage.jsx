@@ -11,7 +11,7 @@ import DayAgenda from '../components/DayAgenda.jsx';
 import DueRing from '../components/DueRing.jsx';
 import Icon from '../components/Icon.jsx';
 import NextLesson from '../components/NextLesson.jsx';
-import PilatesArt from '../components/PilatesArt.jsx';
+import HeroMedia from '../components/HeroMedia.jsx';
 import StatCard from '../components/StatCard.jsx';
 import WeekLoad from '../components/WeekLoad.jsx';
 import { statuses, summarizeDues } from '../dues.js';
@@ -83,7 +83,7 @@ export default function HomePage() {
         <a className="button hero-button" href="#members/new"><Icon name="member-add" size={18} /> Yeni üye</a>
         <button className="icon-button hero-button" type="button" aria-label="Genel bakışı yenile" title="Genel bakışı yenile" onClick={() => [summary, today, program, dues].forEach((resource) => resource.reload())}><Icon name="refresh" size={18} /></button>
       </div>
-      <PilatesArt scene="reformer" />
+      <HeroMedia />
     </section>
 
     <section aria-label="Stüdyo özeti">

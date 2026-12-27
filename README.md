@@ -30,7 +30,7 @@ Doğrulamak için Swagger’da `GET /api/members/getMembers` isteğini çalışt
 - `src/api.js`: Ortak API adresi, HTTP isteği ve hata işleme.
 - `src/hooks/useResource.js`: Bir servis fonksiyonunu çalıştırır; yükleme, hata, iptal ve yenileme durumlarını yönetir.
 - `src/studio-theme.css`: Renk, tipografi ve ortak görsel kimlik.
-- `src/pilates-theme.css`: Pilates teması: krem zemin, beyaz ve bej kartlar, adaçayı yeşili vurgular, kahve tonlu yazılar, yumuşak gölgeler. Pilates çizimlerinin renkleri de buradadır (`art-*`). `main.jsx` içindeki import satırı kaldırılırsa `studio-theme.css` renkleri geri gelir.
+- `src/navy-theme.css`: Lacivert tema: koyu lacivert zemin, mavi geçişli kartlar, mavi düğmeler; başlık fotoğrafları ve Genel Bakış açılış görselinin (video + mavi saydam katman) yerleşimi. `main.jsx` içindeki import satırı kaldırılırsa `studio-theme.css` renkleri geri gelir.
 
 Örneğin üye listesini takip etmek için `MembersPage.jsx` → `getMembers()` (`member.service.js`) → `request()` (`api.js`) yolunu izleyin. Tarayıcıda Geliştirici Araçları → Network → Fetch/XHR bölümünde üye listesi için `GET /api/members/getMembers`, tek üye için `GET /api/members/getMemberById/1`, yeni üye için `POST /api/members/createMember` görünür. Servis adı ile URL’deki işlem adı aynıdır. Yeni bir istek eklerken adresi sayfaya değil ilgili servise yazın. Servis sözleşmesini kontrol etmek için `npm test` çalıştırın.
 
@@ -44,9 +44,9 @@ ve veritabanı parolası bu depoda **yoktur**. Geliştirmeler `developer` dalın
 | | Ne | Nerede |
 |---|---|---|
 | Hazır | Sayfa/bileşen/servis ayrımı, `useResource`, `api.js`, üye ve oturum ekleme-düzenleme, eğitmen ücreti, aidat formu | Başlangıç reposu |
-| Değişti | Pilates teması: krem, bej, beyaz, pastel yeşil ve kahve paleti; açık renkli sol menü, beyaz kartlar, serif başlıklar | `pilates-theme.css`, `main.jsx` |
+| Değişti | Lacivert tema: mavi geçişli kartlar, yumuşak gölgeler, geniş köşeler; Genel Bakış'ta döngüde oynayan reformer stüdyosu videosu (mavi saydam katman, yavaş kamera hareketi, ekrandan çıkınca durur) | `navy-theme.css`, `HeroMedia.jsx`, `main.jsx` |
 | Değişti | Üye listesindeki **No** sütunu listedeki sırayı gösterir; üye silinince numaralar boşluk kalmadan kayar. Veritabanı kimliği (`id`) değişmez ve ekranda gösterilmez; aidat, ders kaydı, istekler ve `#dues/{id}` adresleri onu kullanır | `MembersPage.jsx` |
-| Değişti | Bütün görünüm: her ekranın rengi, başlıklarda pilates çizimleri (reformer, matta teaser duruşu, stüdyo ekipmanları), kartlar, telefon/tablet düzeni | `studio-theme.css`, `PilatesArt.jsx`, `Feedback.jsx`, `HomePage.jsx`, `Sidebar.jsx` |
+| Değişti | Bütün görünüm: her ekranın mavi tonu, başlıklarda gerçek pilates stüdyosu fotoğrafları, kartlar, telefon/tablet düzeni | `studio-theme.css`, `StudioPhoto.jsx`, `Feedback.jsx`, `HomePage.jsx` |
 | Değişti | Genel Bakış: sıradaki ders, özet kartları, günün akışı, haftanın dersleri, aidat halkası | `HomePage.jsx`, `NextLesson.jsx`, `DueRing.jsx`, `WeekLoad.jsx` |
 | Eklendi | Haftalık ders takvimi ve şu anki saat çizgisi; boş saate tıklayınca form o gün/saatle açılır | `WeekCalendar.jsx`, `SessionsPage.jsx` |
 | Eklendi | **Silme** (onay penceresiyle): üye, salon, eğitmen, ders türü, oturum, tek ders kaydı, hatalı aidat | `ConfirmDialog.jsx` ve ilgili sayfalar |
@@ -72,3 +72,15 @@ Network'te görmek için: F12 → **Network → Fetch/XHR** → Üyeler'de bir �
 Adres `#sayfa/numara` biçimindedir. `App.jsx` adresi `/` ile böler: `#dues/3` →
 `MemberRecordsPage` `kind="dues"`, `memberId="3"` alır. Üyeler listesindeki
 **Aidatlar** bağlantısı bu numarayı üyenin kendi kaydından (`member.id`) üretir.
+
+## Görsel kaynakları
+
+Fotoğraflar ve video ücretsiz lisanslıdır; projenin içinde (`public/`) durduğu için internet bağlantısı gerekmez.
+
+| Dosya | Kaynak | Sanatçı |
+|---|---|---|
+| `public/media/studio-loop.mp4` | [Pexels](https://www.pexels.com/video/a-man-teaching-a-woman-how-to-use-a-pilates-reformer-6023188/) (Pexels License) | Kampus Production |
+| `public/photos/studio.jpg` | [Unsplash](https://unsplash.com/photos/a-room-filled-with-lots-of-machines-and-a-plant-7UoAoaVVyRE) (Unsplash License) | Ahmet Kurt |
+| `public/photos/reformer.jpg` | [Unsplash](https://unsplash.com/photos/woman-doing-pilates-on-a-reformer-machine-Zp4APUiwEsM) (Unsplash License) | Roxana Popovici |
+| `public/photos/class.jpg` | [Unsplash](https://unsplash.com/photos/three-women-doing-bridge-pose-yoga-Mlnt5avLxaY) (Unsplash License) | Jan Suchánek |
+| `public/photos/calm.jpg` | [Unsplash](https://unsplash.com/photos/modern-yoga-studio-with-large-windows-and-mats-oaJaBFVMUQ4) (Unsplash License) | eran design |

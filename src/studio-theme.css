@@ -90,7 +90,7 @@ main { padding-top: 32px; }
 .page-heading .primary { background: var(--plum); color: #fff; }
 .page-heading .primary:hover { background: #4b2857; }
 
-/* Başlık çizimi (PilatesArt.jsx): renkleri pilates-theme.css içindeki art-* sınıflarında. */
+/* Başlık görseli: fotoğraf yerleşimi navy-theme.css içinde (.studio-photo). */
 .deco { display: block; overflow: visible; }
 
 
