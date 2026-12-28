@@ -1,6 +1,6 @@
 // Ortak menü, üst çubuk ve alt bilgiyi korur; children içine o anki sayfa gelir.
 import { useEffect, useRef, useState } from 'react';
-import Sidebar, { navigation } from '../components/Sidebar.jsx';
+import Sidebar, { groupOf, navigation } from '../components/Sidebar.jsx';
 import Toolbar from '../components/Toolbar.jsx';
 import AppFooter from '../components/AppFooter.jsx';
 
@@ -39,8 +39,8 @@ export default function DashboardLayout({ page, children }) {
       }
     }} />
     {menuOpen && <button type="button" tabIndex={-1} className="menu-backdrop" aria-label="Menüyü kapat" onClick={() => closeMenu(true)} />}
-    <div className="workspace">
-      <Toolbar pageLabel={pageLabel} menuOpen={menuOpen} toggleMenu={() => menuOpen ? closeMenu(true) : setMenuOpen(true)} />
+    <div className={`workspace page-${page}`}>
+      <Toolbar pageLabel={pageLabel} groupLabel={groupOf(page)} menuOpen={menuOpen} toggleMenu={() => menuOpen ? closeMenu(true) : setMenuOpen(true)} />
       <main ref={contentRef} id="main-content" tabIndex={-1}>{children}</main>
       <AppFooter />
     </div>

@@ -25,6 +25,8 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       ? 'API’ye ulaşılamadı. API kapalı olabilir; bağlantıyı ve CORS ayarını kontrol edin.'
       : 'API yanıtı alınamadı. İşlem kaydedilmiş olabilir; yeniden göndermeden önce listeyi yenileyerek kontrol edin.');
   }
+  // Başarılı silme isteği 204 döndürür; okunacak içerik yoktur.
+  if (response.status === 204) return null;
   // API'nin JSON yanıtını JavaScript'te kullanabileceğimiz veriye dönüştürürüz.
   const data = await response.json().catch(() => null);
   if (!response.ok) {
@@ -40,6 +42,11 @@ export function studioDate() {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const value = (key) => parts.find((part) => part.type === key).value;
   return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+// Saat, API'deki gibi 17.05 biçimindedir; böylece ders saatleriyle karşılaştırılabilir.
+export function studioTime() {
+  return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).replace(':', '.');
 }
 
 export const money = (value) => new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(value);

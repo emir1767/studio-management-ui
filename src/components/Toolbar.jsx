@@ -1,16 +1,17 @@
-// Üst çubuğu ve küçük ekranlarda menüyü açıp kapatan düğmeyi gösterir.
+// Üst çubuğu, bugünün tarihini ve küçük ekranlarda menü düğmesini gösterir.
 import Icon from './Icon.jsx';
+import { dateLabel, studioDate } from '../api.js';
+import { dayName } from '../week.js';
 
-export default function Toolbar({ pageLabel, menuOpen, toggleMenu }) {
+export default function Toolbar({ pageLabel, groupLabel, menuOpen, toggleMenu }) {
   return <header className="toolbar">
     <div className="toolbar-title">
       <button id="menu-toggle" type="button" className="icon-button menu-button" aria-label={menuOpen ? 'Menüyü kapat' : 'Menüyü aç'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={toggleMenu}>
         <Icon name={menuOpen ? 'close' : 'menu'} />
       </button>
-      <span className="toolbar-root">Stüdyo</span>
-      <span className="toolbar-divider" aria-hidden="true">/</span>
+      {groupLabel && <span className="toolbar-group">{groupLabel}</span>}
       <strong>{pageLabel}</strong>
     </div>
-    <a className="toolbar-program" href="#sessions"><Icon name="calendar" size={17} /> <span>Ders programı</span></a>
+    <time className="toolbar-date" dateTime={studioDate()}>{dateLabel(studioDate())}<span className="toolbar-day">, {dayName(studioDate(), 'long')}</span></time>
   </header>;
 }
