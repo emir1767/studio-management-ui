@@ -87,12 +87,20 @@ function CatalogForm({ kind, item = {}, onSaved, onCancel }) {
   );
 }
 
-// Bu haftaki ders sayısını ve şu andan sonraki ilk dersi bulur.
+// Bu haftaki ders sayısını, şu andan sonraki ilk dersi ve programdaki tüm dersleri bulur.
+// API silmeyi geçmiş dersler dahil tüm derslere bakarak engellediği için toplam da gösterilir.
 function summarize(sessions, now) {
   const today = studioDate();
   const week = weekDays(today);
   const inWeek = sessions.filter(({ date }) => week.includes(date));
-  return { week, inWeek, count: inWeek.length, next: findNextLesson(sessions, today, now) };
+  return { week, inWeek, count: inWeek.length, total: sessions.length, next: findNextLesson(sessions, today, now) };
+}
+
+// Bir kayda bağlı dersleri tarih ve saate göre sıralar.
+function linkedSessions(sessions, kind, id) {
+  return (sessions ?? [])
+    .filter((session) => session[catalogs[kind].sessionKey] === id)
+    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 }
 
 function CatalogCard({ item, kind, sessions, now, saved, editing, onEdit, onCancel, onSaved, onDelete }) {
@@ -132,6 +140,16 @@ function CatalogCard({ item, kind, sessions, now, saved, editing, onEdit, onCanc
               ? next
                 ? `${dateLabel(next.date)} ${next.time}${kind === 'lessons' ? '' : `, ${next.lesson}`}`
                 : 'Planlanmış ders yok'
+              : pending}
+          </dd>
+        </div>
+        <div>
+          <dt>Programdaki tüm dersler</dt>
+          <dd>
+            {summary
+              ? summary.total
+                ? `${summary.total} ders${summary.total > summary.count ? ` (${summary.total - summary.count} tanesi başka haftada)` : ''}`
+                : 'Ders yok'
               : pending}
           </dd>
         </div>
@@ -257,6 +275,26 @@ export default function CatalogPage({ kind }) {
           }}
         >
           <p>Programda bu kayda bağlı ders varsa silme engellenir; önce dersleri başka kayda taşıyın.</p>
+          {(() => {
+            // Silmeyi engelleyecek dersler, geçmiş haftalardakiler de dahil, burada listelenir.
+            const linked = linkedSessions(sessions.data, kind, removing.id);
+            if (!linked.length) return null;
+            return (
+              <>
+                <p>
+                  <strong>Bu kayda bağlı dersler ({linked.length}):</strong>
+                </p>
+                <ul>
+                  {linked.map((session) => (
+                    <li key={session.id}>
+                      {dateLabel(session.date)} {session.time} · {session.lesson} · {session.room} · {session.trainer}
+                    </li>
+                  ))}
+                </ul>
+                <p>Bu dersleri Ders Programı'nda ilgili haftaya giderek silebilir ya da başka kayda verebilirsiniz.</p>
+              </>
+            );
+          })()}
         </ConfirmDialog>
       )}
     </>
